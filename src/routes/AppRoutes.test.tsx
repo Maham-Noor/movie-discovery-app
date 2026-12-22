@@ -2,17 +2,17 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
-import { AppRoutes } from './AppRoutes'
+import { App } from '@/App'
 
 function renderAt(path: string) {
   render(
     <MemoryRouter initialEntries={[path]}>
-      <AppRoutes />
+      <App />
     </MemoryRouter>,
   )
 }
 
-describe('AppRoutes', () => {
+describe('App routes', () => {
   it('shows the home page at the root path', () => {
     renderAt('/')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/find a film/i)

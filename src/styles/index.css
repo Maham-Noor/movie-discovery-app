@@ -1,1 +1,141 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/archivo/standard.css';
+
+/*
+ * Design tokens. Tailwind turns each one into utilities, so `--color-surface`
+ * becomes `bg-surface`, `text-surface` and so on. Components use these names
+ * and never raw hex values.
+ */
+@theme {
+  --color-*: initial;
+  --color-canvas: #0b0b0c;
+  --color-surface: #141416;
+  --color-raised: #1e1e21;
+  --color-line: #2e2e32;
+  /* Outlines of controls: 3:1 or better against every background above. */
+  --color-line-strong: #7a7771;
+
+  --color-ink: #f3efe8;
+  --color-muted: #b8b3aa;
+  --color-subtle: #96918a;
+
+  --color-accent: #ff8a5c;
+  --color-accent-bright: #ffa580;
+  --color-on-accent: #1c0e07;
+  --color-rating: #e6c15a;
+  --color-danger: #ff9a94;
+
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Radii: posters stay nearly square, like print. Controls are softer. */
+  --radius-*: initial;
+  --radius-poster: 0.25rem;
+  --radius-control: 0.5rem;
+  --radius-panel: 0.875rem;
+
+  --shadow-poster: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 18px 40px -16px rgb(0 0 0 / 0.9);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-shimmer: shimmer 1.8s linear infinite;
+
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* One focus style everywhere, visible on every surface. */
+  :focus-visible {
+    outline: 2px solid var(--color-accent-bright);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+}
+
+/* Page gutters and maximum width. */
+@utility container-page {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 4rem);
+}
+
+/* Poster lettering: condensed and heavy, for film titles and page headings. */
+@utility type-display {
+  font-size: clamp(3rem, 1.6rem + 6.4vw, 8rem);
+  font-stretch: 70%;
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+}
+
+@utility type-heading {
+  font-size: clamp(1.625rem, 1.35rem + 1.2vw, 2.5rem);
+  font-stretch: 78%;
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+/* Very condensed lettering from the credit block at the foot of a poster. */
+@utility type-credit {
+  font-stretch: 62%;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+
+/* Light falling across the room from a projector, off the top right. */
+@utility projector-light {
+  background:
+    radial-gradient(60% 90% at 100% 0%, rgb(255 190 150 / 0.2), transparent 70%),
+    conic-gradient(
+      from 236deg at 104% -6%,
+      transparent 0deg,
+      rgb(255 214 186 / 0.13) 9deg,
+      rgb(255 214 186 / 0.05) 20deg,
+      transparent 32deg
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
