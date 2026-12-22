@@ -7,7 +7,7 @@ import { cn } from '@/utils/cn'
 export function Skeleton({ className }: { className?: string }) {
   return (
     <div aria-hidden className={cn('relative overflow-hidden bg-raised', className)}>
-      <div className="absolute inset-0 animate-shimmer bg-linear-to-r from-transparent via-white/6 to-transparent" />
+      <div className="absolute inset-0 animate-shimmer bg-linear-to-r from-transparent via-ink/8 to-transparent" />
     </div>
   )
 }

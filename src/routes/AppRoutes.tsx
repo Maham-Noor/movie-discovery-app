@@ -19,6 +19,7 @@ export function AppRoutes() {
       <Route element={<Layout />}>
         <Route path={paths.home} element={<HomePage />} />
         <Route path={paths.discover} element={<PlaceholderPage title="Discover" />} />
+        <Route path={paths.movie(':id')} element={<PlaceholderPage title="Film details" />} />
         <Route path={paths.favourites} element={<PlaceholderPage title="Favourites" />} />
         <Route path={paths.login} element={<PlaceholderPage title="Sign in" />} />
         <Route path={paths.register} element={<PlaceholderPage title="Create account" />} />

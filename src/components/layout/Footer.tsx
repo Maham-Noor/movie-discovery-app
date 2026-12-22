@@ -3,6 +3,7 @@ import { mainLinks } from './navigation'
 import { Wordmark } from './Wordmark'
 
 const REPOSITORY_URL = 'https://github.com/Maham-Noor/movie-discovery-app'
+const OMDB_URL = 'https://www.omdbapi.com/'
 const linkStyles = 'inline-flex min-h-11 items-center text-muted transition-colors hover:text-ink'
 
 export function Footer() {
@@ -22,6 +23,11 @@ export function Footer() {
             <li>
               <a href={REPOSITORY_URL} className={linkStyles}>
                 Source code
+              </a>
+            </li>
+            <li>
+              <a href={OMDB_URL} className={linkStyles}>
+                Film data from OMDb
               </a>
             </li>
           </ul>

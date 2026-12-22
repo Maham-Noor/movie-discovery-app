@@ -4,6 +4,7 @@ import { Button } from '@/components/common/Button'
 import { SectionHeading } from '@/components/common/SectionHeading'
 import { Skeleton } from '@/components/common/Skeleton'
 import { CreditBlock } from '@/components/movies/CreditBlock'
+import { Poster } from '@/components/movies/Poster'
 import { Rating } from '@/components/movies/Rating'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
@@ -81,6 +82,17 @@ export function DesignSystemPage() {
               { label: 'starring', names: ['Orson Welles', 'Joseph Cotten', 'Alida Valli'] },
               { label: 'written by', names: ['Graham Greene'] },
             ]}
+          />
+        </div>
+      </Specimen>
+
+      <Specimen title="Missing artwork">
+        <div className="flex gap-6">
+          <Poster className="w-44" title="The Third Man" url={null} />
+          <Poster
+            className="w-44"
+            title="The Assassination of Jesse James by the Coward Robert Ford"
+            url={null}
           />
         </div>
       </Specimen>

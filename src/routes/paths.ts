@@ -2,6 +2,7 @@
 export const paths = {
   home: '/',
   discover: '/discover',
+  movie: (id: string) => `/movie/${id}`,
   favourites: '/favourites',
   login: '/login',
   register: '/register',

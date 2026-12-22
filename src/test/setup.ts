@@ -1,8 +1,35 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
-import { afterEach, vi } from 'vitest'
+import { afterEach, beforeEach, vi } from 'vitest'
+import { clearApiCache } from '@/services/api/client'
 
-afterEach(cleanup)
+// Tests never touch the network. Requests stay pending unless a test says
+// what they should return.
+beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+})
+
+afterEach(() => {
+  cleanup()
+  clearApiCache()
+})
+
+// jsdom can't tell what is on screen, so treat everything as visible.
+vi.stubGlobal(
+  'IntersectionObserver',
+  class {
+    private readonly callback: IntersectionObserverCallback
+    constructor(callback: IntersectionObserverCallback) {
+      this.callback = callback
+    }
+    observe(target: Element) {
+      const entry = { target, isIntersecting: true } as IntersectionObserverEntry
+      this.callback([entry], this as unknown as IntersectionObserver)
+    }
+    unobserve() {}
+    disconnect() {}
+  },
+)
 
 // jsdom has no scrolling and no modal dialogs. These stand-ins cover only
 // opening and closing; focus trapping and Escape need a real browser.
