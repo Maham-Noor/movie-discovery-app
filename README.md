@@ -13,13 +13,15 @@ npm install
 npm run dev
 ```
 
-Film data needs a free [OMDb API key](https://www.omdbapi.com/apikey.aspx). Copy `.env.example` to `.env.local`, paste the key after `OMDB_API_KEY=` and restart the server. The other values are for later milestones.
+Film data needs a free [OMDb API key](https://www.omdbapi.com/apikey.aspx). Copy `.env.example` to `.env.local`, paste the key after `OMDB_API_KEY=` and restart the server. `ANTHROPIC_API_KEY` is for a later milestone.
 
 ## Scripts
 
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Start the development server |
+| `npm run dev:emulator` | Start it on port 5174 with local test accounts |
+| `npm run emulator` | Start the local stand-in for Firebase Auth |
 | `npm run build` | Type-check and build for production |
 | `npm run lint` | Check code quality and accessibility rules |
 | `npm test` | Run the tests once |
@@ -38,6 +40,21 @@ The browser never talks to OMDb directly. It calls the functions in `/api`, whic
 OMDb refuses to list matches for very short titles, so searches such as "Up" fall back to an exact title lookup.
 
 OMDb has no popular or trending lists, so collections are chosen by hand in `src/models/collections.ts` and `src/models/genres.ts`. Rows on the home page load only when they are scrolled near.
+
+## Accounts
+
+Visitors can create an account, sign in, reset their password and sign out. They stay signed in after closing the browser. Favourites and the account page need an account. Everything else works without one.
+
+**With your own Firebase project:**
+
+1. Create a project in the [Firebase console](https://console.firebase.google.com).
+2. Under Authentication, turn on the Email/Password sign-in method.
+3. Under Project settings, add a web app and copy its `apiKey`, `authDomain`, `projectId` and `appId` into the `VITE_FIREBASE_` lines of `.env.local`.
+4. Restart the server.
+
+**Without a Firebase project:** run `npm run emulator` and, in a second terminal, `npm run dev:emulator`. Accounts made this way exist only on your computer and disappear when the emulator stops. Password reset links are printed in the emulator's terminal instead of being emailed.
+
+Only `src/services/auth/firebaseAuth.ts` knows about Firebase. It is downloaded separately, after the page.
 
 ## Design system
 

@@ -8,5 +8,6 @@ export const paths = {
   favourites: '/favourites',
   login: '/login',
   register: '/register',
+  resetPassword: '/reset-password',
   account: '/account',
 } as const

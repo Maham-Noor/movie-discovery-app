@@ -63,9 +63,9 @@ describe('Mobile menu', () => {
   it('closes after a link is chosen', async () => {
     const user = renderAt()
     await user.click(screen.getByRole('button', { name: 'Open menu' }))
-    await user.click(menu().getByRole('link', { name: 'Favourites' }))
+    await user.click(menu().getByRole('link', { name: 'Discover' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(screen.getByRole('heading', { level: 1, name: 'Favourites' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Discover' })).toBeInTheDocument()
   })
 })

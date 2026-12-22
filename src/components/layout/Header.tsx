@@ -1,11 +1,9 @@
 import { Menu } from 'lucide-react'
 import * as m from 'motion/react-m'
 import { useCallback, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { buttonStyles } from '@/components/common/buttonStyles'
 import { useHasScrolled } from '@/hooks/useHasScrolled'
-import { paths } from '@/routes/paths'
 import { cn } from '@/utils/cn'
+import { AccountLink } from './AccountLink'
 import { MobileMenu } from './MobileMenu'
 import { mainLinks } from './navigation'
 import { NavItem } from './NavItem'
@@ -37,9 +35,7 @@ export function Header() {
           </ul>
         </nav>
         <div className="ml-auto hidden md:block">
-          <Link to={paths.login} className={buttonStyles('secondary')}>
-            Sign in
-          </Link>
+          <AccountLink />
         </div>
         <button
           type="button"

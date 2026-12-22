@@ -6,6 +6,7 @@ import { buttonStyles } from '@/components/common/buttonStyles'
 import { paths } from '@/routes/paths'
 import { cn } from '@/utils/cn'
 import { riseIn, staggerChildren } from '@/utils/motion'
+import { useSession } from '@/viewmodels/useSession'
 import { mainLinks } from './navigation'
 import { Wordmark } from './Wordmark'
 
@@ -19,6 +20,7 @@ interface MobileMenuProps {
  * closes on Escape and returns focus to the button that opened it.
  */
 export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
+  const { session } = useSession()
   const dialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -80,12 +82,32 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
           ))}
         </ul>
         <m.div variants={riseIn} className="grid grid-cols-2 gap-3">
-          <NavLink to={paths.login} onClick={onClose} className={buttonStyles('secondary', 'lg')}>
-            Sign in
-          </NavLink>
-          <NavLink to={paths.register} onClick={onClose} className={buttonStyles('primary', 'lg')}>
-            Create account
-          </NavLink>
+          {session.status === 'signedIn' ? (
+            <NavLink
+              to={paths.account}
+              onClick={onClose}
+              className={cn(buttonStyles('secondary', 'lg'), 'col-span-2')}
+            >
+              Account
+            </NavLink>
+          ) : (
+            <>
+              <NavLink
+                to={paths.login}
+                onClick={onClose}
+                className={buttonStyles('secondary', 'lg')}
+              >
+                Sign in
+              </NavLink>
+              <NavLink
+                to={paths.register}
+                onClick={onClose}
+                className={buttonStyles('primary', 'lg')}
+              >
+                Create account
+              </NavLink>
+            </>
+          )}
         </m.div>
       </m.nav>
     </dialog>
