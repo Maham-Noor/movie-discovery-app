@@ -34,6 +34,8 @@ The browser never talks to OMDb directly. It calls the functions in `/api`, whic
 | `GET /api/search?title=alien&page=1` | One page of matching films |
 | `GET /api/movies?ids=tt0078748,tt0041959` | Up to 12 films with ratings and genres |
 
+OMDb refuses to list matches for very short titles, so searches such as "Up" fall back to an exact title lookup.
+
 OMDb has no popular or trending lists, so collections are chosen by hand in `src/models/collections.ts`.
 
 ## Design system

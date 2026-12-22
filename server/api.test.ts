@@ -51,6 +51,7 @@ describe('GET /api/search', () => {
       total: 21,
       page: 2,
       pageCount: 3,
+      exactTitleOnly: false,
     })
     expect(response.headers.get('Cache-Control')).toContain('s-maxage=86400')
   })
@@ -70,6 +71,29 @@ describe('GET /api/search', () => {
       expect(omdb).not.toHaveBeenCalled()
     },
   )
+
+  it('finds a very short title by looking for an exact match', async () => {
+    omdb.mockImplementation(async (url) =>
+      Response.json(
+        url.includes('&t=') || url.includes('?t=')
+          ? { ...details, Title: 'Up' }
+          : failure('Too many results.'),
+      ),
+    )
+    const response = await call(search, 'title=up')
+    expect(await response.json()).toMatchObject({
+      movies: [{ title: 'Up', rating: 8.1 }],
+      exactTitleOnly: true,
+    })
+  })
+
+  it('does not trust a guess that is a different film', async () => {
+    omdb.mockImplementation(async (url) =>
+      Response.json(url.includes('?t=') ? details : failure('Too many results.')),
+    )
+    const response = await call(search, 'title=a')
+    expect(await response.json()).toEqual({ error: { code: 'too_broad' } })
+  })
 
   it.each([
     ['too_broad', 400, failure('Too many results.'), 200],

@@ -42,6 +42,14 @@ function toSummary(item: z.infer<typeof searchItemSchema>): MovieSummary {
   }
 }
 
+function toDetailedSummary(movie: z.infer<typeof movieSchema>): MovieSummary {
+  return {
+    ...toSummary(movie),
+    rating: toNumber(movie.imdbRating),
+    genres: known(movie.Genre)?.split(', ') ?? [],
+  }
+}
+
 async function requestOmdb(params: Record<string, string>): Promise<unknown> {
   const apiKey = process.env.OMDB_API_KEY?.trim()
   if (!apiKey) throw new ServiceError('not_configured', 'OMDB_API_KEY is missing')
@@ -77,14 +85,27 @@ function parseReply<T>(schema: z.ZodType<T>, body: unknown): T {
   return reply.data
 }
 
+const comparable = (title: string) => title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+
+/** Finds the film with exactly this title. OMDb guesses, so check its answer. */
+async function findExactTitle(title: string): Promise<MovieSummary | null> {
+  const movie = movieSchema.safeParse(await requestOmdb({ t: title, type: 'movie' }))
+  if (!movie.success || comparable(movie.data.Title) !== comparable(title)) return null
+  return toDetailedSummary(movie.data)
+}
+
 export async function searchMovies(title: string, page: number): Promise<MovieSearchResult> {
   const body = await requestOmdb({ s: title, page: String(page), type: 'movie' })
 
   // OMDb reports "nothing found" as an error, but for us it is a normal answer.
   const failure = failureSchema.safeParse(body)
   if (failure.success) {
-    if (/not found/i.test(failure.data.Error)) return { movies: [], total: 0, page, pageCount: 0 }
-    if (/too many/i.test(failure.data.Error)) throw new ServiceError('too_broad', 'Search too broad')
+    if (/not found/i.test(failure.data.Error)) return { movies: [], total: 0, page, pageCount: 0, exactTitleOnly: false }
+    if (/too many/i.test(failure.data.Error)) {
+      const movie = await findExactTitle(title)
+      if (!movie) throw new ServiceError('too_broad', 'Search too broad')
+      return { movies: [movie], total: 1, page: 1, pageCount: 1, exactTitleOnly: true }
+    }
     throw new ServiceError('unavailable', failure.data.Error)
   }
 
@@ -96,16 +117,12 @@ export async function searchMovies(title: string, page: number): Promise<MovieSe
     total: totalResults,
     page,
     pageCount: Math.min(Math.ceil(totalResults / RESULTS_PER_PAGE), MAX_PAGE),
+    exactTitleOnly: false,
   }
 }
 
 async function getSummary(id: string): Promise<MovieSummary> {
-  const movie = parseReply(movieSchema, await requestOmdb({ i: id }))
-  return {
-    ...toSummary(movie),
-    rating: toNumber(movie.imdbRating),
-    genres: known(movie.Genre)?.split(', ') ?? [],
-  }
+  return toDetailedSummary(parseReply(movieSchema, await requestOmdb({ i: id })))
 }
 
 /** Looks up several films. One bad ID doesn't spoil the rest of the list. */

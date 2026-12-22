@@ -16,4 +16,9 @@ export interface MovieSearchResult {
   total: number
   page: number
   pageCount: number
+  /**
+   * True when too many titles match to list, so only the film with exactly this
+   * title is returned. Without this, films like "Up" could never be found.
+   */
+  exactTitleOnly: boolean
 }
