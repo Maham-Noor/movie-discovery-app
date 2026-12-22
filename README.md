@@ -27,7 +27,7 @@ Film data needs a free [OMDb API key](https://www.omdbapi.com/apikey.aspx). Copy
 
 ## Film data
 
-The browser never talks to OMDb directly. It calls the functions in `/api`, which add the secret key, check the reply with Zod and return tidy data. Answers are cached for a day to protect OMDb's daily request limit.
+The browser never talks to OMDb directly. It calls the functions in `/api`, which add the secret key, check the reply with Zod and return tidy data. Answers are cached for a day, on the server and at the CDN, to protect OMDb's daily request limit.
 
 | Endpoint | Returns |
 | --- | --- |
@@ -37,7 +37,7 @@ The browser never talks to OMDb directly. It calls the functions in `/api`, whic
 
 OMDb refuses to list matches for very short titles, so searches such as "Up" fall back to an exact title lookup.
 
-OMDb has no popular or trending lists, so collections are chosen by hand in `src/models/collections.ts`.
+OMDb has no popular or trending lists, so collections are chosen by hand in `src/models/collections.ts` and `src/models/genres.ts`. Rows on the home page load only when they are scrolled near.
 
 ## Design system
 

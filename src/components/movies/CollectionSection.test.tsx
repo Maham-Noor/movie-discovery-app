@@ -13,13 +13,18 @@ const parasite = {
   genres: [],
 }
 
-const renderHome = () => render(<App />, { wrapper: MemoryRouter })
+const renderDiscover = () =>
+  render(
+    <MemoryRouter initialEntries={['/discover']}>
+      <App />
+    </MemoryRouter>,
+  )
 
-describe('Home collection', () => {
+describe('Discover collection', () => {
   it('announces loading, then shows the films', async () => {
     let answer: (response: Response) => void = () => {}
     vi.mocked(fetch).mockReturnValue(new Promise((resolve) => (answer = resolve)))
-    renderHome()
+    renderDiscover()
     expect(screen.getByRole('status')).toHaveTextContent('Loading films')
 
     answer(Response.json([parasite]))
@@ -31,7 +36,7 @@ describe('Home collection', () => {
     vi.mocked(fetch)
       .mockResolvedValueOnce(Response.json({ error: { code: 'rate_limited' } }, { status: 429 }))
       .mockResolvedValueOnce(Response.json([parasite]))
-    renderHome()
+    renderDiscover()
     expect(await screen.findByRole('alert')).toHaveTextContent(/today’s limit/i)
 
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
@@ -40,7 +45,7 @@ describe('Home collection', () => {
 
   it('tells the visitor when the server cannot be reached', async () => {
     vi.mocked(fetch).mockRejectedValue(new TypeError('Failed to fetch'))
-    renderHome()
+    renderDiscover()
     expect(await screen.findByRole('alert')).toHaveTextContent(/check your connection/i)
   })
 })

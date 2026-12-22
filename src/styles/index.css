@@ -50,6 +50,8 @@
 
 @layer base {
   html {
+    /* What scrolling rows fade into. Sections with another background set it. */
+    --fade: var(--color-canvas);
     color-scheme: dark;
     /* Reserve the scrollbar so the header never shifts between pages. */
     scrollbar-gutter: stable;
@@ -96,6 +98,13 @@
   max-width: 90rem;
   margin-inline: auto;
   padding-inline: clamp(1.25rem, 4vw, 4rem);
+}
+
+/* Runs to the screen edges while its content lines up with container-page. */
+@utility container-bleed {
+  --edge: calc(max(0px, (100% - 90rem) / 2) + clamp(1.25rem, 4vw, 4rem));
+  padding-inline: var(--edge);
+  scroll-padding-inline: var(--edge);
 }
 
 /* Poster lettering: condensed and heavy, for film titles and page headings. */
