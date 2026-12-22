@@ -1,6 +1,7 @@
 import * as m from 'motion/react-m'
 import { Suspense, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { useRouteChange } from '@/hooks/useRouteChange'
 import { Footer } from './Footer'
 import { Header } from './Header'
@@ -28,9 +29,11 @@ export function Layout() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: 'easeOut' }}
         >
-          <Suspense fallback={null}>
-            <Outlet />
-          </Suspense>
+          <ErrorBoundary>
+            <Suspense fallback={null}>
+              <Outlet />
+            </Suspense>
+          </ErrorBoundary>
         </m.div>
       </main>
       <Footer />
