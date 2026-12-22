@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { GET as getMovies } from './movies'
-import { GET as search } from './search'
+import { GET as getMovies } from '../api/movies'
+import { GET as search } from '../api/search'
 
 const KEY = 'secret-key'
 

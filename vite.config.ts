@@ -12,7 +12,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
-    include: ['{src,server,api}/**/*.test.{ts,tsx}'],
+    include: ['{src,server}/**/*.test.{ts,tsx}'],
     coverage: {
       include: ['{src,server,api}/**/*.{ts,tsx}'],
       exclude: ['src/main.tsx', 'src/test/**', 'server/devApi.ts', '**/*.test.{ts,tsx}'],
