@@ -5,6 +5,7 @@ import { SectionHeading } from '@/components/common/SectionHeading'
 import { Skeleton } from '@/components/common/Skeleton'
 import { CreditBlock } from '@/components/movies/CreditBlock'
 import { Rating } from '@/components/movies/Rating'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 // Written out in full because Tailwind only generates classes it can find.
 const colors = [
@@ -31,8 +32,10 @@ function Specimen({ title, children }: { title: string; children: ReactNode }) {
 
 /** Development-only reference for the shared styles and components. */
 export function DesignSystemPage() {
+  usePageTitle('Design system')
+
   return (
-    <main className="container-page py-20">
+    <div className="container-page pt-36 pb-20">
       <h1 className="pb-14 type-display">Design system</h1>
 
       <Specimen title="Color">
@@ -89,6 +92,6 @@ export function DesignSystemPage() {
           <Skeleton className="mt-2 h-3 w-1/3 rounded-poster" />
         </div>
       </Specimen>
-    </main>
+    </div>
   )
 }

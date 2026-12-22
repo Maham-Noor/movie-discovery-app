@@ -1,0 +1,39 @@
+import * as m from 'motion/react-m'
+import { Suspense, useRef } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
+import { useRouteChange } from '@/hooks/useRouteChange'
+import { Footer } from './Footer'
+import { Header } from './Header'
+
+/** The frame around every page: skip link, header, page content and footer. */
+export function Layout() {
+  const mainRef = useRef<HTMLElement>(null)
+  const { pathname } = useLocation()
+  useRouteChange(mainRef)
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <a
+        href="#main"
+        className="fixed top-3 left-3 z-50 -translate-y-20 rounded-control bg-ink px-4 py-3 font-semibold text-canvas focus:translate-y-0"
+      >
+        Skip to content
+      </a>
+      <Header />
+      <main id="main" ref={mainRef} tabIndex={-1} className="grow outline-none">
+        {/* A new key per address replays the entrance on every page change. */}
+        <m.div
+          key={pathname}
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: 'easeOut' }}
+        >
+          <Suspense fallback={null}>
+            <Outlet />
+          </Suspense>
+        </m.div>
+      </main>
+      <Footer />
+    </div>
+  )
+}

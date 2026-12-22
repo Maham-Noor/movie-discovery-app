@@ -51,6 +51,13 @@
 @layer base {
   html {
     color-scheme: dark;
+    /* Reserve the scrollbar so the header never shifts between pages. */
+    scrollbar-gutter: stable;
+  }
+
+  /* Keep the page still behind an open dialog. */
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
 
   body {

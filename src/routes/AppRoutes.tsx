@@ -1,7 +1,10 @@
 import { lazy } from 'react'
 import { Route, Routes } from 'react-router-dom'
+import { Layout } from '@/components/layout/Layout'
 import { HomePage } from '@/pages/HomePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { PlaceholderPage } from '@/pages/PlaceholderPage'
+import { paths } from './paths'
 
 // Vite replaces DEV with `false` in production, so this page is never shipped.
 const DesignSystemPage = import.meta.env.DEV
@@ -13,9 +16,16 @@ const DesignSystemPage = import.meta.env.DEV
 export function AppRoutes() {
   return (
     <Routes>
-      <Route index element={<HomePage />} />
-      {DesignSystemPage && <Route path="design" element={<DesignSystemPage />} />}
-      <Route path="*" element={<NotFoundPage />} />
+      <Route element={<Layout />}>
+        <Route path={paths.home} element={<HomePage />} />
+        <Route path={paths.discover} element={<PlaceholderPage title="Discover" />} />
+        <Route path={paths.favourites} element={<PlaceholderPage title="Favourites" />} />
+        <Route path={paths.login} element={<PlaceholderPage title="Sign in" />} />
+        <Route path={paths.register} element={<PlaceholderPage title="Create account" />} />
+        <Route path={paths.account} element={<PlaceholderPage title="Account" />} />
+        {DesignSystemPage && <Route path="/design" element={<DesignSystemPage />} />}
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
     </Routes>
   )
 }

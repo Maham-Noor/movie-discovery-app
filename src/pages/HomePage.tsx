@@ -1,9 +1,12 @@
 import * as m from 'motion/react-m'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { riseIn, staggerChildren } from '@/utils/motion'
 
 export function HomePage() {
+  usePageTitle()
+
   return (
-    <main className="relative isolate flex min-h-dvh items-end overflow-hidden">
+    <div className="relative isolate flex min-h-dvh items-end overflow-hidden">
       <m.div
         aria-hidden
         className="absolute inset-0 -z-10 projector-light"
@@ -25,6 +28,6 @@ export function HomePage() {
           reason each one was picked.
         </m.p>
       </m.div>
-    </main>
+    </div>
   )
 }
