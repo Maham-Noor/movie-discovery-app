@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { buttonStyles } from '@/components/common/buttonStyles'
 import { ErrorMessage } from '@/components/common/ErrorMessage'
@@ -6,6 +7,7 @@ import { MovieDetailsView } from '@/components/movies/details/MovieDetailsView'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { paths } from '@/routes/paths'
 import { ApiError } from '@/services/api/client'
+import { recentMovies } from '@/services/recentMovies'
 import { useMovie } from '@/viewmodels/useMovie'
 
 const isMissing = (error: unknown) =>
@@ -14,7 +16,12 @@ const isMissing = (error: unknown) =>
 export function MoviePage() {
   const { id = '' } = useParams()
   const { state, retry } = useMovie(id)
-  usePageTitle(state.status === 'success' ? state.data.title : 'Film details')
+  const movie = state.status === 'success' ? state.data : null
+  usePageTitle(movie?.title ?? 'Film details')
+
+  useEffect(() => {
+    if (movie) recentMovies.add(movie)
+  }, [movie])
 
   if (state.status === 'loading') return <MovieDetailsSkeleton />
   if (state.status === 'success') return <MovieDetailsView movie={state.data} />
