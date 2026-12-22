@@ -12,7 +12,7 @@ export function CreditBlock({ credits }: { credits: Credit[] }) {
     <dl className="flex flex-wrap gap-x-7 gap-y-4 type-credit">
       {filled.map(({ label, names }) => (
         <div key={label}>
-          <dt className="text-sm text-subtle">{label}</dt>
+          <dt className="text-sm text-muted">{label}</dt>
           <dd className="mt-1 text-2xl text-ink">{names.join(', ')}</dd>
         </div>
       ))}

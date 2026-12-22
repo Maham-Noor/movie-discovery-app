@@ -107,6 +107,23 @@
   letter-spacing: -0.015em;
 }
 
+/* A film's title on its own page, with a calmer size for very long ones. */
+@utility type-film {
+  font-size: clamp(2.75rem, 1.4rem + 4.8vw, 6.25rem);
+  font-stretch: 70%;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.012em;
+}
+
+@utility type-film-long {
+  font-size: clamp(2.25rem, 1.4rem + 2.8vw, 4.25rem);
+  font-stretch: 70%;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
 @utility type-heading {
   font-size: clamp(1.625rem, 1.35rem + 1.2vw, 2.5rem);
   font-stretch: 78%;

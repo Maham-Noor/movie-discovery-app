@@ -1,4 +1,4 @@
-import type { MovieSearchResult, MovieSummary } from '@/models/movie'
+import type { MovieDetails, MovieSearchResult, MovieSummary } from '@/models/movie'
 import { getJson } from './client'
 
 export function searchMovies(title: string, page = 1) {
@@ -9,4 +9,8 @@ export function searchMovies(title: string, page = 1) {
 
 export function getMovies(ids: string[]) {
   return getJson<MovieSummary[]>(`/api/movies?${new URLSearchParams({ ids: ids.join(',') })}`)
+}
+
+export function getMovie(id: string) {
+  return getJson<MovieDetails>(`/api/movie?${new URLSearchParams({ id })}`)
 }
