@@ -1,0 +1,19 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Secrets: only the example file is ever committed
+.env
+.env.*
+!.env.example
+
+# Tooling
+.vercel/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
