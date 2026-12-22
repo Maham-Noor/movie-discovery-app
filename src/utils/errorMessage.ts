@@ -14,3 +14,8 @@ const messages: Record<ApiErrorCode, string> = {
 export function errorMessage(error: unknown) {
   return messages[error instanceof ApiError ? error.code : 'unavailable']
 }
+
+/** Repeating the same request can't help when the request is the problem. */
+export function canRetry(error: unknown) {
+  return !(error instanceof ApiError && ['invalid_request', 'too_broad'].includes(error.code))
+}

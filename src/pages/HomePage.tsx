@@ -1,5 +1,6 @@
 import * as m from 'motion/react-m'
 import { CollectionSection } from '@/components/movies/CollectionSection'
+import { HomeSearch } from '@/components/search/HomeSearch'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { starterCollection } from '@/models/collections'
 import { riseIn, staggerChildren } from '@/utils/motion'
@@ -30,6 +31,9 @@ export function HomePage() {
             Search by title, or describe the mood you’re in and get films that fit it, with the
             reason each one was picked.
           </m.p>
+          <m.div className="mt-9 max-w-2xl" variants={riseIn}>
+            <HomeSearch />
+          </m.div>
         </m.div>
       </section>
       <CollectionSection collection={starterCollection} />

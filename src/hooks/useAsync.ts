@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 
 export type AsyncState<T> =
-  | { status: 'loading' }
+  /** `previous` is the last successful answer, if there was one. */
+  | { status: 'loading'; previous?: T }
   | { status: 'success'; data: T }
   | { status: 'error'; error: unknown }
 
@@ -36,6 +37,7 @@ export function useAsync<T>(load: () => Promise<T>) {
 
   // Anything settled for a previous request counts as still loading.
   const isFresh = settled?.load === load && settled.attempt === attempt
-  const state: AsyncState<T> = isFresh ? settled.state : { status: 'loading' }
+  const previous = settled?.state.status === 'success' ? settled.state.data : undefined
+  const state: AsyncState<T> = isFresh ? settled.state : { status: 'loading', previous }
   return { state, retry }
 }

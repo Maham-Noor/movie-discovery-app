@@ -34,6 +34,7 @@ vi.stubGlobal(
 // jsdom has no scrolling and no modal dialogs. These stand-ins cover only
 // opening and closing; focus trapping and Escape need a real browser.
 window.scrollTo = vi.fn()
+Element.prototype.scrollIntoView = vi.fn()
 HTMLDialogElement.prototype.showModal = function () {
   this.open = true
 }
