@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-No API keys are needed yet. `.env.example` lists the ones later milestones will use.
+Film data needs a free [OMDb API key](https://www.omdbapi.com/apikey.aspx). Copy `.env.example` to `.env.local`, paste the key after `OMDB_API_KEY=` and restart the server. The other values are for later milestones.
 
 ## Scripts
 
@@ -24,6 +24,17 @@ No API keys are needed yet. `.env.example` lists the ones later milestones will 
 | `npm run lint` | Check code quality and accessibility rules |
 | `npm test` | Run the tests once |
 | `npm run test:coverage` | Run the tests and report coverage |
+
+## Film data
+
+The browser never talks to OMDb directly. It calls the functions in `/api`, which add the secret key, check the reply with Zod and return tidy data. Answers are cached for a day to protect OMDb's daily request limit.
+
+| Endpoint | Returns |
+| --- | --- |
+| `GET /api/search?title=alien&page=1` | One page of matching films |
+| `GET /api/movies?ids=tt0078748,tt0041959` | Up to 12 films with ratings and genres |
+
+OMDb has no popular or trending lists, so collections are chosen by hand in `src/models/collections.ts`.
 
 ## Design system
 

@@ -2,19 +2,20 @@ import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
+import { devApi } from './server/devApi.ts'
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), devApi()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['{src,server,api}/**/*.test.{ts,tsx}'],
     coverage: {
-      include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/main.tsx', 'src/test/**', 'src/**/*.test.{ts,tsx}'],
+      include: ['{src,server,api}/**/*.{ts,tsx}'],
+      exclude: ['src/main.tsx', 'src/test/**', 'server/devApi.ts', '**/*.test.{ts,tsx}'],
     },
   },
 })

@@ -1,0 +1,135 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { GET as getMovies } from './movies'
+import { GET as search } from './search'
+
+const KEY = 'secret-key'
+
+const film = {
+  imdbID: 'tt0041959',
+  Title: 'The Third Man',
+  Year: '1950',
+  Poster: 'http://example.com/poster.jpg',
+}
+const details = { ...film, Genre: 'Drama, Film-Noir', imdbRating: '8.1', Response: 'True' }
+const failure = (Error: string) => ({ Response: 'False', Error })
+
+const omdb = vi.fn<(url: string) => Promise<Response>>()
+const omdbReplies = (body: unknown, status = 200) =>
+  omdb.mockImplementation(async () => Response.json(body, { status }))
+
+const call = (handler: typeof search, query: string) =>
+  handler(new Request(`http://localhost/api/x?${query}`))
+
+beforeEach(() => {
+  vi.stubEnv('OMDB_API_KEY', KEY)
+  vi.stubGlobal('fetch', omdb)
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+})
+
+afterEach(() => {
+  omdb.mockReset()
+  vi.unstubAllEnvs()
+  vi.restoreAllMocks()
+})
+
+describe('GET /api/search', () => {
+  it('returns tidy films, without duplicates, and a page count', async () => {
+    omdbReplies({ Search: [film, film], totalResults: '21', Response: 'True' })
+    const response = await call(search, 'title=third%20man&page=2')
+
+    expect(await response.json()).toEqual({
+      movies: [
+        {
+          id: 'tt0041959',
+          title: 'The Third Man',
+          year: 1950,
+          posterUrl: 'https://example.com/poster.jpg',
+          rating: null,
+          genres: [],
+        },
+      ],
+      total: 21,
+      page: 2,
+      pageCount: 3,
+    })
+    expect(response.headers.get('Cache-Control')).toContain('s-maxage=86400')
+  })
+
+  it('treats "not found" as an empty result, not an error', async () => {
+    omdbReplies(failure('Movie not found!'))
+    const response = await call(search, 'title=zzqqxx')
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({ movies: [], total: 0 })
+  })
+
+  it.each(['', 'title=%20', 'title=alien&page=0', 'title=alien&page=101', 'title=alien&page=x'])(
+    'rejects a bad query (%s) without spending an OMDb request',
+    async (query) => {
+      const response = await call(search, query)
+      expect(response.status).toBe(400)
+      expect(omdb).not.toHaveBeenCalled()
+    },
+  )
+
+  it.each([
+    ['too_broad', 400, failure('Too many results.'), 200],
+    ['rate_limited', 429, failure('Request limit reached!'), 401],
+    ['not_configured', 500, failure('Invalid API key!'), 401],
+    ['unavailable', 502, { surprise: true }, 200],
+    ['unavailable', 502, {}, 503],
+  ])('reports %s with status %i', async (code, status, body, omdbStatus) => {
+    omdbReplies(body, omdbStatus)
+    const response = await call(search, 'title=alien')
+    expect(response.status).toBe(status)
+    expect(await response.json()).toEqual({ error: { code } })
+    expect(response.headers.get('Cache-Control')).toBe('no-store')
+  })
+
+  it('says so when no key is set up', async () => {
+    vi.stubEnv('OMDB_API_KEY', '')
+    const response = await call(search, 'title=alien')
+    expect(await response.json()).toEqual({ error: { code: 'not_configured' } })
+  })
+
+  it('never reveals the key, even when the network error contains it', async () => {
+    omdb.mockRejectedValue(new Error(`failed: https://www.omdbapi.com/?apikey=${KEY}`))
+    const response = await call(search, 'title=alien')
+
+    expect(omdb.mock.calls[0]?.[0]).toContain(KEY)
+    expect(await response.text()).not.toContain(KEY)
+    const logged = vi.mocked(console.error).mock.calls.flat()
+    expect(logged.map((item) => (item instanceof Error ? item.stack : item)).join()).not.toContain(
+      KEY,
+    )
+  })
+})
+
+describe('GET /api/movies', () => {
+  it('adds the rating and genres', async () => {
+    omdbReplies(details)
+    const response = await call(getMovies, 'ids=tt0041959')
+    expect(await response.json()).toMatchObject([{ rating: 8.1, genres: ['Drama', 'Film-Noir'] }])
+  })
+
+  it('turns "N/A" into empty values', async () => {
+    omdbReplies({ ...details, Poster: 'N/A', Genre: 'N/A', imdbRating: 'N/A' })
+    const response = await call(getMovies, 'ids=tt0041959')
+    expect(await response.json()).toMatchObject([{ posterUrl: null, rating: null, genres: [] }])
+  })
+
+  it('still returns the other films when one lookup fails', async () => {
+    omdb.mockImplementation(async (url) =>
+      Response.json(url.includes('tt9999999') ? failure('Incorrect IMDb ID.') : details),
+    )
+    const response = await call(getMovies, 'ids=tt9999999,tt0041959')
+    expect(await response.json()).toHaveLength(1)
+  })
+
+  it.each(['', 'ids=', 'ids=abc', `ids=${Array(13).fill('tt0041959').join()}`])(
+    'rejects a bad list (%s)',
+    async (query) => {
+      expect((await call(getMovies, query)).status).toBe(400)
+      expect(omdb).not.toHaveBeenCalled()
+    },
+  )
+})
