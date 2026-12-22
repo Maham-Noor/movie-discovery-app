@@ -71,7 +71,32 @@ function toDetailedSummary(movie: z.infer<typeof movieSchema>): MovieSummary {
   }
 }
 
+const CACHE_MS = 24 * 60 * 60 * 1000
+const MAX_CACHED = 500
+const cache = new Map<string, { body: unknown; expires: number }>()
+
+export function clearOmdbCache() {
+  cache.clear()
+}
+
+/**
+ * Reuses answers for a day while the server stays running. The same film often
+ * appears in several lists, and each lookup counts towards OMDb's daily limit.
+ */
 async function requestOmdb(params: Record<string, string>): Promise<unknown> {
+  const key = new URLSearchParams(params).toString().toLowerCase()
+  const cached = cache.get(key)
+  if (cached && cached.expires > Date.now()) return cached.body
+
+  const body = await fetchOmdb(params)
+  // A Map keeps insertion order, so the first key is the oldest.
+  const oldest = cache.keys().next().value
+  if (cache.size >= MAX_CACHED && oldest !== undefined) cache.delete(oldest)
+  cache.set(key, { body, expires: Date.now() + CACHE_MS })
+  return body
+}
+
+async function fetchOmdb(params: Record<string, string>): Promise<unknown> {
   const apiKey = process.env.OMDB_API_KEY?.trim()
   if (!apiKey) throw new ServiceError('not_configured', 'OMDB_API_KEY is missing')
 

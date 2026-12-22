@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GET as getMovie } from '../api/movie'
 import { GET as getMovies } from '../api/movies'
 import { GET as search } from '../api/search'
+import { clearOmdbCache } from './omdb'
 
 const KEY = 'secret-key'
 
@@ -29,6 +30,7 @@ beforeEach(() => {
 
 afterEach(() => {
   omdb.mockReset()
+  clearOmdbCache()
   vi.unstubAllEnvs()
   vi.restoreAllMocks()
 })
@@ -212,5 +214,26 @@ describe('GET /api/movie', () => {
     expect((await call(getMovie, 'id=tt9999999')).status).toBe(404)
     expect((await call(getMovie, 'id=nope')).status).toBe(400)
     expect((await call(getMovie, '')).status).toBe(400)
+  })
+})
+
+describe('Server cache', () => {
+  it('looks each film up only once a day', async () => {
+    omdbReplies(details)
+    await call(getMovies, 'ids=tt0041959')
+    await call(getMovies, 'ids=tt0041959')
+    expect(omdb).toHaveBeenCalledTimes(1)
+
+    vi.useFakeTimers({ now: Date.now() + 25 * 60 * 60 * 1000, toFake: ['Date'] })
+    await call(getMovies, 'ids=tt0041959')
+    vi.useRealTimers()
+    expect(omdb).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not remember failures', async () => {
+    omdbReplies({}, 503)
+    await call(getMovies, 'ids=tt0041959')
+    omdbReplies(details)
+    expect((await call(getMovies, 'ids=tt0041959')).status).toBe(200)
   })
 })
