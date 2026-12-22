@@ -11,7 +11,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    // Reuses the simulated browser between files, which halves the run time.
+    // Reuses the simulated browser between files, so tests start sooner.
     pool: 'vmThreads',
     setupFiles: './src/test/setup.ts',
     include: ['{src,server}/**/*.test.{ts,tsx}'],
