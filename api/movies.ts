@@ -1,9 +1,9 @@
 import { z } from 'zod'
 import { respond, ServiceError } from '../server/http.js'
-import { getSummaries } from '../server/omdb.js'
+import { getSummaries, imdbIdSchema } from '../server/omdb.js'
 
 // Capped, because each ID costs one request from OMDb's daily limit.
-const idsSchema = z.array(z.string().regex(/^tt\d{7,10}$/)).min(1).max(12)
+const idsSchema = z.array(imdbIdSchema).min(1).max(12)
 
 /** GET /api/movies?ids=tt0041959,tt0078748 */
 export function GET(request: Request) {

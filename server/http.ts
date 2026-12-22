@@ -2,6 +2,7 @@ import type { ApiErrorBody, ApiErrorCode } from '../src/models/apiError.js'
 
 const statusByCode: Record<Exclude<ApiErrorCode, 'offline'>, number> = {
   invalid_request: 400,
+  not_found: 404,
   too_broad: 400,
   rate_limited: 429,
   not_configured: 500,
@@ -31,7 +32,7 @@ export async function respond(getBody: () => Promise<unknown>): Promise<Response
     const known = error instanceof ServiceError ? error : null
     const code = known?.code ?? 'unavailable'
     // Details go to the server log only. The browser receives just the code.
-    if (code !== 'invalid_request' && code !== 'too_broad') console.error(`[api] ${code}:`, error)
+    if (statusByCode[code] >= 429) console.error(`[api] ${code}:`, error)
 
     const body: ApiErrorBody = { error: { code } }
     return Response.json(body, {

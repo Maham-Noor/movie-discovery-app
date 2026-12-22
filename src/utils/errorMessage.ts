@@ -3,6 +3,7 @@ import { ApiError } from '@/services/api/client'
 
 const messages: Record<ApiErrorCode, string> = {
   invalid_request: 'That request didn’t work. Check what you entered and try again.',
+  not_found: 'We can’t find this film.',
   too_broad: 'Too many films match. Add another word or a few more letters.',
   rate_limited: 'We’ve reached today’s limit for film lookups. Try again tomorrow.',
   not_configured: 'Film data isn’t set up on this server yet.',
@@ -17,5 +18,5 @@ export function errorMessage(error: unknown) {
 
 /** Repeating the same request can't help when the request is the problem. */
 export function canRetry(error: unknown) {
-  return !(error instanceof ApiError && ['invalid_request', 'too_broad'].includes(error.code))
+  return !(error instanceof ApiError && ['invalid_request', 'not_found', 'too_broad'].includes(error.code))
 }

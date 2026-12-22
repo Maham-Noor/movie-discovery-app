@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { GET as getMovie } from '../api/movie'
 import { GET as getMovies } from '../api/movies'
 import { GET as search } from '../api/search'
 
@@ -156,4 +157,60 @@ describe('GET /api/movies', () => {
       expect(omdb).not.toHaveBeenCalled()
     },
   )
+})
+
+describe('GET /api/movie', () => {
+  const full = {
+    ...details,
+    Rated: 'Approved',
+    Released: '01 Feb 1950',
+    Runtime: '104 min',
+    Director: 'Carol Reed',
+    Writer: 'Graham Greene, Alexander Korda',
+    Actors: 'Orson Welles, Joseph Cotten',
+    Plot: 'A novelist arrives in Vienna.',
+    Language: 'English, German',
+    Country: 'United Kingdom',
+    Awards: 'Won 1 Oscar.',
+    Ratings: [
+      { Source: 'Internet Movie Database', Value: '8.1/10' },
+      { Source: 'Rotten Tomatoes', Value: '99%' },
+    ],
+    imdbVotes: '197,687',
+    BoxOffice: '$1,067,364',
+  }
+
+  it('turns text into lists and numbers, and keeps the IMDb score once', async () => {
+    omdbReplies(full)
+    expect(await (await call(getMovie, 'id=tt0041959')).json()).toMatchObject({
+      title: 'The Third Man',
+      rating: 8.1,
+      runtimeMinutes: 104,
+      writers: ['Graham Greene', 'Alexander Korda'],
+      imdbVotes: 197687,
+      otherRatings: [{ source: 'Rotten Tomatoes', value: '99%' }],
+    })
+  })
+
+  it('handles a film OMDb knows almost nothing about', async () => {
+    const blank = Object.fromEntries(Object.keys(full).map((key) => [key, 'N/A']))
+    // JSON leaves out undefined values, just as OMDb leaves out BoxOffice.
+    omdbReplies({ ...blank, ...film, Ratings: [], BoxOffice: undefined })
+    expect(await (await call(getMovie, 'id=tt0041959')).json()).toMatchObject({
+      plot: null,
+      runtimeMinutes: null,
+      certificate: null,
+      directors: [],
+      boxOffice: null,
+      imdbVotes: null,
+      otherRatings: [],
+    })
+  })
+
+  it('separates an unknown film from a badly written ID', async () => {
+    omdbReplies(failure('Incorrect IMDb ID.'))
+    expect((await call(getMovie, 'id=tt9999999')).status).toBe(404)
+    expect((await call(getMovie, 'id=nope')).status).toBe(400)
+    expect((await call(getMovie, '')).status).toBe(400)
+  })
 })

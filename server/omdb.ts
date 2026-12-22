@@ -1,11 +1,13 @@
 import { z } from 'zod'
-import type { MovieSearchResult, MovieSummary } from '../src/models/movie.js'
+import type { MovieDetails, MovieSearchResult, MovieSummary } from '../src/models/movie.js'
 import { ServiceError } from './http.js'
 
 const OMDB_URL = 'https://www.omdbapi.com/'
 const RESULTS_PER_PAGE = 10
 /** OMDb refuses to go past page 100. */
 export const MAX_PAGE = 100
+
+export const imdbIdSchema = z.string().regex(/^tt\d{7,10}$/)
 
 const failureSchema = z.object({ Response: z.literal('False'), Error: z.string() })
 
@@ -23,8 +25,27 @@ const searchSchema = z.object({
 
 const movieSchema = searchItemSchema.extend({ Genre: z.string(), imdbRating: z.string() })
 
+const detailsSchema = movieSchema.extend({
+  Rated: z.string(),
+  Released: z.string(),
+  Runtime: z.string(),
+  Director: z.string(),
+  Writer: z.string(),
+  Actors: z.string(),
+  Plot: z.string(),
+  Language: z.string(),
+  Country: z.string(),
+  Awards: z.string(),
+  Ratings: z.array(z.object({ Source: z.string(), Value: z.string() })),
+  imdbVotes: z.string(),
+  // OMDb leaves this out for some films.
+  BoxOffice: z.string().default('N/A'),
+})
+
 /** OMDb writes "N/A" for anything it doesn't know. */
 const known = (value: string) => (value === 'N/A' ? null : value)
+
+const toList = (value: string) => known(value)?.split(', ') ?? []
 
 function toNumber(value: string) {
   const number = Number.parseFloat(value)
@@ -46,7 +67,7 @@ function toDetailedSummary(movie: z.infer<typeof movieSchema>): MovieSummary {
   return {
     ...toSummary(movie),
     rating: toNumber(movie.imdbRating),
-    genres: known(movie.Genre)?.split(', ') ?? [],
+    genres: toList(movie.Genre),
   }
 }
 
@@ -133,4 +154,31 @@ export async function getSummaries(ids: string[]): Promise<MovieSummary[]> {
   const firstFailure = results.find((result) => result.status === 'rejected')
   if (movies.length === 0 && firstFailure) throw firstFailure.reason
   return movies
+}
+
+export async function getDetails(id: string): Promise<MovieDetails> {
+  // The short plot is the default. The full one can give away the ending.
+  const body = await requestOmdb({ i: id })
+  // A well-formed ID that OMDb doesn't recognise.
+  if (failureSchema.safeParse(body).success) throw new ServiceError('not_found', 'No such film')
+
+  const movie = parseReply(detailsSchema, body)
+  return {
+    ...toDetailedSummary(movie),
+    plot: known(movie.Plot),
+    runtimeMinutes: toNumber(movie.Runtime),
+    certificate: known(movie.Rated),
+    releaseDate: known(movie.Released),
+    directors: toList(movie.Director),
+    writers: toList(movie.Writer),
+    actors: toList(movie.Actors),
+    languages: toList(movie.Language),
+    countries: toList(movie.Country),
+    awards: known(movie.Awards),
+    boxOffice: known(movie.BoxOffice),
+    imdbVotes: toNumber(movie.imdbVotes.replaceAll(',', '')),
+    otherRatings: movie.Ratings.filter(({ Source }) => Source !== 'Internet Movie Database').map(
+      ({ Source, Value }) => ({ source: Source, value: Value }),
+    ),
+  }
 }

@@ -22,3 +22,22 @@ export interface MovieSearchResult {
    */
   exactTitleOnly: boolean
 }
+
+/** Everything shown on a film's own page. Unknown facts are null or empty. */
+export interface MovieDetails extends MovieSummary {
+  plot: string | null
+  runtimeMinutes: number | null
+  /** Age rating as printed on the film, for example "PG-13". */
+  certificate: string | null
+  releaseDate: string | null
+  directors: string[]
+  writers: string[]
+  actors: string[]
+  languages: string[]
+  countries: string[]
+  awards: string | null
+  boxOffice: string | null
+  imdbVotes: number | null
+  /** Scores from other sites, already formatted: "99%" or "97/100". */
+  otherRatings: { source: string; value: string }[]
+}
