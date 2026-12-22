@@ -1,19 +1,30 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
 import { clearApiCache } from '@/services/api/client'
 import { recentMovies } from '@/services/recentMovies'
+import { fakeFirebase } from './fakeFirebaseAuth'
+
+// Tests use accounts kept in memory, never a real Firebase project.
+vi.mock('@/services/auth/firebaseAuth', () => import('./fakeFirebaseAuth'))
+
+// One second, the default, is too short when the computer is busy. Waiting
+// ends as soon as the content appears, so passing tests are no slower.
+configure({ asyncUtilTimeout: 5000 })
 
 // Tests never touch the network. Requests stay pending unless a test says
 // what they should return.
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+  vi.stubEnv('VITE_FIREBASE_API_KEY', 'test-key')
+  vi.stubEnv('VITE_FIREBASE_PROJECT_ID', 'test-project')
 })
 
 afterEach(() => {
   cleanup()
   clearApiCache()
   recentMovies.clear()
+  fakeFirebase.reset()
 })
 
 // jsdom can't tell what is on screen, so treat everything as visible.

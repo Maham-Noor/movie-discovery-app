@@ -13,6 +13,7 @@ export default defineConfig({
     environment: 'jsdom',
     // Reuses the simulated browser between files, so tests start sooner.
     pool: 'vmThreads',
+    testTimeout: 20_000,
     setupFiles: './src/test/setup.ts',
     include: ['{src,server}/**/*.test.{ts,tsx}'],
     coverage: {

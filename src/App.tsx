@@ -1,5 +1,6 @@
 import { domMax, LazyMotion, MotionConfig } from 'motion/react'
 import { AppRoutes } from '@/routes/AppRoutes'
+import { SessionProvider } from '@/viewmodels/SessionProvider'
 
 export function App() {
   return (
@@ -8,7 +9,9 @@ export function App() {
     // reducedMotion="user" drops movement for people who ask their system to.
     <LazyMotion features={domMax} strict>
       <MotionConfig reducedMotion="user">
-        <AppRoutes />
+        <SessionProvider>
+          <AppRoutes />
+        </SessionProvider>
       </MotionConfig>
     </LazyMotion>
   )

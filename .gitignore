@@ -4,16 +4,18 @@ dist/
 coverage/
 *.tsbuildinfo
 
-# Secrets: only the example file is ever committed
+# Secrets: only the example and the emulator's made-up values are committed
 .env
 .env.*
 !.env.example
+!.env.emulator
 
 # Tooling
 .vercel/
 playwright-report/
 test-results/
 *.log
+.firebase/
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
