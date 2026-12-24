@@ -32,12 +32,13 @@ beforeEach(() => {
   })
 })
 
-function open(path = '/ask') {
+async function open(path = '/ask') {
   render(
     <MemoryRouter initialEntries={[path]}>
       <App />
     </MemoryRouter>,
   )
+  await screen.findByRole('heading', { level: 1 })
   return userEvent.setup()
 }
 
@@ -49,7 +50,7 @@ const films = async () =>
 
 describe('Asking for films', () => {
   it('sends a mood and shows each film with its reason', async () => {
-    const user = open()
+    const user = await open()
     await user.type(field(), 'something funny{Enter}')
 
     expect(await films()).toEqual(['Alien', 'Moonlight'])
@@ -61,14 +62,14 @@ describe('Asking for films', () => {
   })
 
   it('does nothing when the box is empty', async () => {
-    const user = open()
+    const user = await open()
     await user.type(field(), '   ')
     await user.click(screen.getByRole('button', { name: 'Suggest films' }))
     expect(sent).toEqual([])
   })
 
   it('refines with everything asked and suggested before, then starts over', async () => {
-    const user = open()
+    const user = await open()
     await user.type(field(), 'something funny{Enter}')
     await films()
     answers = [() => Response.json({ picks: [pick('tt0000003', 'Airplane!')] })]
@@ -90,7 +91,7 @@ describe('Asking for films', () => {
   })
 
   it('keeps the suggestions while a film is opened', async () => {
-    const user = open()
+    const user = await open()
     await user.type(field(), 'something funny{Enter}')
     await films()
     await user.click(screen.getByRole('link', { name: 'Alien' }))
@@ -103,7 +104,7 @@ describe('Asking for films', () => {
   })
 
   it('keeps keyboard focus on the page when buttons disappear', async () => {
-    const user = open()
+    const user = await open()
     await user.click(screen.getByRole('button', { name: 'Something funny but a bit sad' }))
     await films()
     await waitFor(() => expect(screen.getByRole('heading', { level: 2 })).toHaveFocus())
@@ -116,14 +117,14 @@ describe('Asking for films', () => {
 
   it('says so when no film fits', async () => {
     answers = [() => Response.json({ picks: [] })]
-    const user = open()
+    const user = await open()
     await user.type(field(), 'write code{Enter}')
     expect(await screen.findByText(/no films fit that\. describe/i)).toBeInTheDocument()
   })
 
   it('explains a failure and can send the same request again', async () => {
     answers = [() => failWith('ai_busy', 503), answers[0]!]
-    const user = open()
+    const user = await open()
     await user.type(field(), 'something funny{Enter}')
     expect(await screen.findByRole('alert')).toHaveTextContent(/busy right now/i)
 
@@ -134,30 +135,31 @@ describe('Asking for films', () => {
 
   it('does not offer to repeat a request that can never work', async () => {
     answers = [() => failWith('ai_not_in_region', 403)]
-    const user = open()
+    const user = await open()
     await user.type(field(), 'something funny{Enter}')
     expect(await screen.findByRole('alert')).toHaveTextContent(/in your country/i)
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument()
   })
 
   it('fills in a mood chosen on the home page without sending it', async () => {
-    const user = open('/')
+    const user = await open('/')
     await user.click(screen.getByRole('link', { name: 'Something funny but a bit sad' }))
+    await screen.findByRole('heading', { level: 1, name: /in the mood/i })
     expect(field()).toHaveValue('Something funny but a bit sad')
     expect(sent).toEqual([])
   })
 })
 
 describe('Favourites', () => {
-  it('offers nothing to share without an account', () => {
-    open()
+  it('offers nothing to share without an account', async () => {
+    await open()
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   })
 
   it('shares titles only after the visitor agrees', async () => {
     fakeFirebase.startSignedIn(ada)
     fakeFavourites.set(ada, [thirdMan])
-    const user = open()
+    const user = await open()
     const share = await screen.findByRole('checkbox', { name: /match my taste.*1 favourite/i })
     expect(share).not.toBeChecked()
 

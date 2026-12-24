@@ -36,14 +36,11 @@
   --shadow-poster: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 18px 40px -16px rgb(0 0 0 / 0.9);
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --animate-shimmer: shimmer 1.8s linear infinite;
+  --animate-breathe: breathe 1.8s ease-in-out infinite;
 
-  @keyframes shimmer {
-    from {
-      transform: translateX(-100%);
-    }
-    to {
-      transform: translateX(100%);
+  @keyframes breathe {
+    50% {
+      opacity: 0.45;
     }
   }
 }
@@ -105,6 +102,16 @@
   --edge: calc(max(0px, (100% - 90rem) / 2) + clamp(1.25rem, 4vw, 4rem));
   padding-inline: var(--edge);
   scroll-padding-inline: var(--edge);
+}
+
+/* The browser skips layout and painting for this until it is nearly on screen.
+   The size is a guess that keeps the scrollbar steady until then. */
+@utility offscreen-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 27rem;
+  @media (width >= 64rem) {
+    contain-intrinsic-size: auto 32rem;
+  }
 }
 
 /* Poster lettering: condensed and heavy, for film titles and page headings. */

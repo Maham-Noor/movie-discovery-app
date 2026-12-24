@@ -46,6 +46,7 @@ export function Poster({ title, url, alt = '', isPriority = false, className }: 
             width={380}
             height={570}
             loading={isPriority ? 'eager' : 'lazy'}
+            fetchPriority={isPriority ? 'high' : 'auto'}
             decoding="async"
             onLoad={() => setLoadedUrl(url)}
             onError={() => setFailedUrl(url)}

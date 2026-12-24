@@ -107,7 +107,9 @@ describe('Browse by genre', () => {
     expect(requested()).not.toContain(horrorUrl)
 
     await user.click(screen.getByRole('button', { name: 'Horror' }))
-    expect(await row('Horror')).toBeInTheDocument()
+    // The old films stay, dimmed, until the new ones arrive.
+    await screen.findByRole('heading', { name: `First of ${horror?.movieIds[0]}` })
+    expect(await row('Horror')).toHaveTextContent(`First of ${horror?.movieIds[0]}`)
     expect(requested()).toContain(horrorUrl)
     expect(screen.getByRole('button', { name: 'Horror' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Thriller' })).toHaveAttribute('aria-pressed', 'false')

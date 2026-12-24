@@ -1,4 +1,3 @@
-import * as m from 'motion/react-m'
 import { NavLink } from 'react-router-dom'
 import { cn } from '@/utils/cn'
 
@@ -18,14 +17,13 @@ export function NavItem({ to, label }: { to: string; label: string }) {
       {({ isActive }) => (
         <>
           {label}
-          {isActive && (
-            // Sharing a layoutId makes the marker slide between links.
-            <m.span
-              layoutId="nav-marker"
-              className="absolute inset-x-3.5 bottom-1.5 h-0.5 bg-accent"
-              transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-            />
-          )}
+          <span
+            aria-hidden
+            className={cn(
+              'absolute inset-x-3.5 bottom-1.5 h-0.5 origin-left bg-accent transition-transform duration-500 ease-out-soft',
+              !isActive && 'scale-x-0',
+            )}
+          />
         </>
       )}
     </NavLink>

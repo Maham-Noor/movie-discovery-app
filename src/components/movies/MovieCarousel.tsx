@@ -80,7 +80,7 @@ export function MovieCarouselSkeleton() {
   return (
     <div role="status">
       <span className="sr-only">Loading films</span>
-      <div className={cn(trackStyles, 'overflow-x-hidden')}>
+      <div className={cn(trackStyles, 'animate-breathe overflow-x-hidden')}>
         {Array.from({ length: 8 }, (_, index) => (
           <div key={index} className={itemStyles}>
             <Skeleton className="aspect-2/3 rounded-poster" />

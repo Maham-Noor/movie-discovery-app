@@ -1,6 +1,7 @@
 import * as m from 'motion/react-m'
 import { Skeleton } from '@/components/common/Skeleton'
 import type { MovieSummary } from '@/models/movie'
+import { cn } from '@/utils/cn'
 import { riseIn, staggerChildren } from '@/utils/motion'
 import { gridStyles, type Columns } from './gridStyles'
 import { MovieCard } from './MovieCard'
@@ -33,7 +34,7 @@ export function MovieGridSkeleton({ count = 12, columns = 6 }: { count?: number;
   return (
     <div role="status">
       <span className="sr-only">Loading films</span>
-      <div className={gridStyles[columns]}>
+      <div className={cn(gridStyles[columns], 'animate-breathe')}>
         {Array.from({ length: count }, (_, index) => (
           <div key={index}>
             <Skeleton className="aspect-2/3 rounded-poster" />

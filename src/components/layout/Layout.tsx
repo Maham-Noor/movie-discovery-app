@@ -1,5 +1,5 @@
 import * as m from 'motion/react-m'
-import { Suspense, useRef } from 'react'
+import { Suspense, useRef, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { useRouteChange } from '@/hooks/useRouteChange'
@@ -12,6 +12,7 @@ export function Layout() {
   const mainRef = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
   useRouteChange(mainRef)
+  const [firstPathname] = useState(pathname)
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -23,10 +24,11 @@ export function Layout() {
       </a>
       <Header />
       <main id="main" ref={mainRef} tabIndex={-1} className="grow outline-none">
-        {/* A new key per address replays the entrance on every page change. */}
+        {/* A new key per address replays the entrance on every page change. The
+            page a visit starts on shows at once instead. */}
         <m.div
           key={pathname}
-          initial={{ opacity: 0, y: 14 }}
+          initial={pathname !== firstPathname && { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease: 'easeOut' }}
         >

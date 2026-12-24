@@ -10,6 +10,16 @@
       name="description"
       content="Search films, save favourites and get recommendations for whatever mood you are in."
     />
+    <!-- Film posters come from here. Connecting early shows them sooner. -->
+    <link rel="preconnect" href="https://m.media-amazon.com" />
+    <!-- Ready before the first text is drawn, so the page is laid out once. -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2"
+      crossorigin
+    />
     <title>Movie Discovery</title>
   </head>
   <body>

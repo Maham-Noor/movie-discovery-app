@@ -6,7 +6,7 @@ import type { Collection } from '@/models/collections'
 
 export function CollectionRow({ collection }: { collection: Collection }) {
   return (
-    <section>
+    <section className="offscreen-row">
       <div className="container-page">
         <SectionHeading title={collection.title} description={collection.description} />
       </div>

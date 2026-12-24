@@ -12,6 +12,8 @@ export function PosterBackdrop({ url }: { url: string | null }) {
         <img
           src={url}
           alt=""
+          width={380}
+          height={570}
           className="size-full scale-125 object-cover opacity-45 blur-3xl saturate-150"
         />
       ) : (

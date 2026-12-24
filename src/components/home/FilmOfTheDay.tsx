@@ -19,7 +19,7 @@ export function FilmOfTheDay() {
   if (state.status === 'error') return null
   if (state.status === 'loading') {
     return (
-      <div aria-hidden className={frameStyles}>
+      <div aria-hidden className={`animate-breathe ${frameStyles}`}>
         <Skeleton className="aspect-2/3 rounded-poster" />
         <div className="lg:mt-5">
           <Skeleton className="h-4 w-28 rounded-poster" />

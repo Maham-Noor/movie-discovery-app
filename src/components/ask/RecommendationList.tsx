@@ -75,7 +75,7 @@ function Pick({ movie, runtimeMinutes, reason, isBest }: Recommendation & { isBe
 /** Same layout as the list, so nothing jumps when the films arrive. */
 export function RecommendationSkeleton() {
   return (
-    <div className={listStyles}>
+    <div className={cn(listStyles, 'animate-breathe')}>
       {Array.from({ length: 5 }, (_, index) => (
         <div
           key={index}

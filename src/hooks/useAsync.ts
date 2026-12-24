@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { startTransition, useCallback, useEffect, useState } from 'react'
 
 export type AsyncState<T> =
   /** `previous` is the last successful answer, if there was one. */
@@ -22,7 +22,9 @@ export function useAsync<T>(load: () => Promise<T>) {
     // A slow, outdated answer must never replace a newer one.
     let isCurrent = true
     const finish = (state: AsyncState<T>) => {
-      if (isCurrent) setSettled({ load, attempt, state })
+      // A transition draws a page full of films in small steps, so typing and
+      // scrolling stay smooth meanwhile.
+      if (isCurrent) startTransition(() => setSettled({ load, attempt, state }))
     }
     load().then(
       (data) => finish({ status: 'success', data }),

@@ -1,4 +1,3 @@
-import * as m from 'motion/react-m'
 import { useState } from 'react'
 import { SectionHeading } from '@/components/common/SectionHeading'
 import { WhenNear } from '@/components/common/WhenNear'
@@ -11,7 +10,7 @@ export function GenreBrowser() {
   const [selected, setSelected] = useState(genres[0])
 
   return (
-    <section className="border-y border-line bg-surface py-16 [--fade:var(--color-surface)] sm:py-20">
+    <section className="offscreen-row border-y border-line bg-surface py-16 [--fade:var(--color-surface)] sm:py-20">
       <div className="container-page">
         <SectionHeading title="Browse by genre" />
         <ul className="mt-6 flex flex-wrap gap-x-7 gap-y-1">
@@ -29,13 +28,13 @@ export function GenreBrowser() {
                   )}
                 >
                   {genre.title}
-                  {isSelected && (
-                    <m.span
-                      layoutId="genre-marker"
-                      className="absolute inset-x-0 bottom-1 h-0.5 bg-accent"
-                      transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                    />
-                  )}
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'absolute inset-x-0 bottom-1 h-0.5 origin-left bg-accent transition-transform duration-500 ease-out-soft',
+                      !isSelected && 'scale-x-0',
+                    )}
+                  />
                 </button>
               </li>
             )

@@ -6,7 +6,7 @@ import { paths } from '@/routes/paths'
 /** The way in to AI suggestions. Choosing a mood fills it in on the Ask page. */
 export function MoodSection() {
   return (
-    <section className="container-page grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <section className="offscreen-row container-page grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div>
         <h2 className="type-heading">Only know the mood?</h2>
         <p className="mt-3 max-w-[38ch] text-muted">
