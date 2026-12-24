@@ -1,25 +1,134 @@
 # Movie Discovery App
 
-A cinematic movie discovery application with AI-assisted recommendations, built with React and TypeScript.
+A cinematic web app for finding a film worth watching, by title, by genre or by describing a mood to an AI.
 
 **Live site:** https://movie-discovery-app-kappa-tawny.vercel.app
 
-> **Status: in development.** This README describes only what exists today and grows with each milestone.
+**Contents:**
+[Brief](#project-brief) ·
+[Problem](#problem-and-target-users) ·
+[Features](#features) ·
+[Stack](#technology-stack) ·
+[Architecture](#architecture) ·
+[Structure](#project-structure) ·
+[Setup](#installation-and-setup) ·
+[Environment variables](#environment-variables) ·
+[OMDb](#omdb-integration) ·
+[AI](#ai-integration) ·
+[Firebase](#firebase-configuration) ·
+[Prompt design](#ai-prompt-design-and-response-validation) ·
+[Testing](#testing) ·
+[Accessibility](#accessibility) ·
+[Speed](#lighthouse-results) ·
+[Deployment](#deployment) ·
+[Error tracking](#error-tracking) ·
+[Limitations](#known-limitations) ·
+[Future](#future-improvements)
 
-## Run it locally
+See also the [deployment checklist](docs/deployment-checklist.md) and the [reflection](docs/reflection.md).
 
-Requires Node.js 24, the version the live site uses too.
+## Project brief
+
+Movie Discovery is a React and TypeScript application that helps people decide what to watch. Visitors can search real film data, browse collections picked by hand, or describe a mood in their own words and get up to five films, each with a reason. People with an account can save favourites and use them to shape the AI's suggestions. The aim was a real product and not a demo: it works on phones and with a keyboard, handles failures, is tested in a real browser, and is deployed with error tracking and a way back if a release breaks.
+
+## Problem and target users
+
+Choosing a film often takes longer than it should. Streaming menus show the same titles again and again, and a search box only helps people who already know the title. "Something funny but a bit sad, under two hours" is a normal way to think about films, but most film sites can't answer it.
+
+The app is for:
+
+- **People who can't decide** and know their mood better than a title.
+- **People who like films** and want a quick way to look up facts, ratings and cast.
+- **Anyone collecting ideas**, who wants to keep a list of films for later.
+
+## Features
+
+- **Search** by title, with results that can be shared as a link
+- **Film pages** with story, cast, ratings, awards and more
+- **Home page** with a film of the day, hand-picked collections, genres and recently viewed films
+- **Ask AI:** describe a mood, get films with reasons, then refine the answer
+- **Accounts:** register, sign in, reset a password and sign out
+- **Favourites** saved to the account, with undo
+- **"Match my taste":** share favourites with the AI, only if the visitor ticks the box
+- Works from 320 px wide phones to large screens, with a keyboard, and with reduced motion
+- Clear messages for loading, empty results, lost connections and failures
+
+## Technology stack
+
+| Part | Tools |
+| --- | --- |
+| Interface | React 19, TypeScript, Vite, Tailwind CSS 4, Motion, React Router, Lucide icons |
+| Server functions | Vercel Functions on Node.js 24, Zod |
+| Film data | OMDb API |
+| AI | Google Gemini, free plan |
+| Accounts and favourites | Firebase Auth, Cloud Firestore |
+| Tests | Vitest, React Testing Library, Playwright, axe-core, Lighthouse |
+| Hosting and errors | Vercel, Sentry |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    P[Pages and components] --> V[View models]
+    V --> S[Services]
+  end
+  S --> F["Functions in /api"]
+  S --> B["Firebase: accounts, favourites"]
+  F --> O[OMDb]
+  F --> G[Gemini]
+```
+
+The browser code follows the idea of MVVM. Each layer knows only the one below it:
+
+- **Pages and components** decide what things look like.
+- **View models** are React hooks that hold state and decide what happens.
+- **Services** talk to the outside world: our own API, Firebase and Sentry.
+- **Models** are plain types and lists, shared by all of them and by the server.
+
+Secret keys never reach the browser. Requests to OMDb and Gemini go through the functions in `/api`, which add the key, check the answer and return tidy data.
+
+**Design system.** Colours, type and motion are defined as tokens in `src/styles/index.css` and `src/utils/motion.ts`. While the development server is running, open `/design` to see every shared component. That page is left out of production builds.
+
+## Project structure
+
+```text
+api/                Server functions, one file per address
+server/             Code the functions share: OMDb, Gemini, errors, limits
+src/
+  components/       Building blocks, grouped by feature
+  pages/            One file per page
+  routes/           Addresses, protected pages, pages loaded on demand
+  viewmodels/       State and behaviour, as hooks and providers
+  services/         API, Firebase and error reports
+  models/           Shared types and hand-picked collections
+  hooks/ utils/     Small general helpers
+  styles/           Design tokens and global styles
+e2e/                Tests in a real browser
+rules/              Tests for the database security rules
+scripts/            Speed measurement
+docs/               Deployment checklist and reflection
+firestore.rules     Who may read and write favourites
+vercel.json         Hosting settings
+```
+
+## Installation and setup
+
+You need [Node.js 24](https://nodejs.org), the version the live site uses too, and a free [OMDb API key](https://www.omdbapi.com/apikey.aspx).
 
 ```bash
+git clone https://github.com/Maham-Noor/movie-discovery-app.git
+cd movie-discovery-app
 npm install
+```
+
+Copy `.env.example` to a new file named `.env.local` and paste your key after `OMDB_API_KEY=`. Then start the app and open the address it prints:
+
+```bash
 npm run dev
 ```
 
-Film data needs a free [OMDb API key](https://www.omdbapi.com/apikey.aspx). Copy `.env.example` to `.env.local`, paste the key after `OMDB_API_KEY=` and restart the server.
-
-AI suggestions need a free [Gemini API key](https://aistudio.google.com/apikey) after `GEMINI_API_KEY=`. No billing account is needed. Everything else works without it.
-
-## Scripts
+Search, film pages and collections now work. AI suggestions and accounts are optional and need the keys below.
 
 | Command | What it does |
 | --- | --- |
@@ -27,17 +136,34 @@ AI suggestions need a free [Gemini API key](https://aistudio.google.com/apikey) 
 | `npm run dev:emulator` | Start it on port 5174 with local test accounts |
 | `npm run emulator` | Start the local stand-in for Firebase (needs Java 25 or newer) |
 | `npm run build` | Type-check and build for production |
+| `npm run preview` | Run the built site on your computer |
 | `npm run lint` | Check code quality and accessibility rules |
-| `npm test` | Run the tests once |
-| `npm run test:coverage` | Run the tests and report coverage |
+| `npm test` | Run the unit and component tests once |
+| `npm run test:coverage` | Run them and report coverage |
 | `npm run test:rules` | Test the database security rules (needs Java 25 or newer) |
 | `npm run test:e2e` | Try the built site in a real browser, on desktop and phone sizes (needs Google Chrome) |
 | `npm run test:e2e:accounts` | Do the same for accounts and favourites, on local test accounts (needs Chrome and Java 25 or newer) |
 | `npm run lighthouse` | Measure speed, accessibility, best practices and SEO (needs Chrome) |
 
-## Film data
+## Environment variables
 
-The browser never talks to OMDb directly. It calls the functions in `/api`, which add the secret key, check the reply with Zod and return tidy data. Answers are cached for a day, on the server and at the CDN, to protect OMDb's daily request limit.
+On your computer they live in `.env.local`, which Git ignores. Restart the server after changing them. On the live site they are set in Vercel.
+
+| Name | Secret | Needed for | Where to get it |
+| --- | --- | --- | --- |
+| `OMDB_API_KEY` | Yes | All film data | [OMDb](https://www.omdbapi.com/apikey.aspx) |
+| `GEMINI_API_KEY` | Yes | AI suggestions | [Google AI Studio](https://aistudio.google.com/apikey), no billing account needed |
+| `VITE_FIREBASE_API_KEY` | No | Accounts and favourites | Firebase project settings |
+| `VITE_FIREBASE_AUTH_DOMAIN` | No | Accounts and favourites | Firebase project settings |
+| `VITE_FIREBASE_PROJECT_ID` | No | Accounts and favourites | Firebase project settings |
+| `VITE_FIREBASE_APP_ID` | No | Accounts and favourites | Firebase project settings |
+| `VITE_SENTRY_DSN` | No | Error reports. Set it only in Vercel | Sentry project settings |
+
+Vite copies everything that starts with `VITE_` into the public site. Never add that prefix to a secret key.
+
+## OMDb integration
+
+The browser never talks to OMDb directly. It calls the functions in `/api`, which add the secret key, check the reply with Zod and return tidy data. Answers are cached for a day, on the server and at the CDN, to protect OMDb's limit of 1,000 requests a day.
 
 | Endpoint | Returns |
 | --- | --- |
@@ -45,33 +171,26 @@ The browser never talks to OMDb directly. It calls the functions in `/api`, whic
 | `GET /api/movie?id=tt0041959` | Everything about one film |
 | `GET /api/movies?ids=tt0078748,tt0041959` | Up to 12 films with ratings and genres |
 
-OMDb refuses to list matches for very short titles, so searches such as "Up" fall back to an exact title lookup.
+- OMDb refuses to list matches for very short titles, so searches such as "Up" fall back to an exact title lookup.
+- OMDb has no popular or trending lists, and the app doesn't pretend otherwise. Collections are chosen by hand in `src/models/collections.ts` and `src/models/genres.ts`. Rows on the home page load only when they are scrolled near.
+- Some posters no longer exist at their address. The film's title is shown in their place, never another picture.
 
-OMDb has no popular or trending lists, so collections are chosen by hand in `src/models/collections.ts` and `src/models/genres.ts`. Rows on the home page load only when they are scrolled near.
+## AI integration
 
-## AI suggestions
+**Gemini instead of Claude.** The original brief named the Claude API, which has no free plan. Google Gemini's free plan was approved for this project instead. Only `server/gemini.ts` knows about Gemini, so another provider can replace it there.
 
-On the Ask AI page, visitors describe a mood, theme or film and get up to five films, each with a reason. They can refine the answer as often as they like. `POST /api/recommend` does the work:
-
-1. **Ask.** `server/gemini.ts` sends the request to Google Gemini with a JSON schema the answer must follow. The key stays on the server.
-2. **Validate.** The answer is checked against the same schema with Zod. If a model is busy, too slow or sends something unusable, the next of three free models is asked.
-3. **Verify.** `server/recommend.ts` looks up every film on OMDb. A film is kept only if its title matches, along with its year or director.
-4. **Enforce.** Limits such as "under 100 minutes" or "from the 90s" are checked against OMDb's facts, not left to the AI. Films already suggested are removed.
-
-Everything shown about a film comes from OMDb. Only the reason is written by AI, and the page says so.
-
-**Why Gemini and not Claude:** the Claude API has no free plan. Only `server/gemini.ts` knows about Gemini, so another provider can replace it there.
+`POST /api/recommend` takes the visitor's words, their earlier requests in this conversation and the films already suggested. If a model is busy, too slow or sends something unusable, the next of three free models is asked. If all three fail, the visitor gets a clear message and can try again.
 
 **Privacy and limits of the free plan**
 
 - Google may review what visitors type and use it to improve its products. The page says this beside the text box. Titles of favourites are sent only when a visitor ticks a box, which is off at first.
 - Google doesn't allow the free plan for people in the European Economic Area, Switzerland or the United Kingdom, or in sites for under-18s. The endpoint refuses requests from those countries, using the country header Vercel adds.
-- The best model allows five requests a minute, shared by all visitors, and Google's free models are sometimes busy. One visitor can ask six times a minute. That count is kept in memory by each running copy of the server, so it is a brake and not a guarantee.
-- Each question also uses roughly 9 to 18 of OMDb's 1,000 daily requests, unless the films are already cached.
+- The best model allows five requests a minute, shared by all visitors. One visitor can ask six times a minute. That count is kept in memory by each running copy of the server, so it is a brake and not a guarantee.
+- Each question also uses roughly 9 to 18 of OMDb's daily requests, unless the films are already cached.
 
-## Accounts
+## Firebase configuration
 
-Visitors can create an account, sign in, reset their password and sign out. They stay signed in after closing the browser. Favourites and the account page need an account. Everything else works without one.
+Firebase Auth handles accounts and Cloud Firestore stores favourites. Everything except favourites and the account page works without an account.
 
 **With your own Firebase project:**
 
@@ -90,11 +209,30 @@ On Windows, the emulator may stop with "Unable to establish loopback connection"
 $env:JAVA_TOOL_OPTIONS = '-Djdk.net.unixdomain.tmpdir=C:\some\short\folder'
 ```
 
+**How favourites are stored.** Each one is a document at `users/{user}/favourites/{film}`. It holds a copy of what a film card shows, so opening the list costs no OMDb lookups. `firestore.rules` lets people reach only their own favourites and refuses anything that isn't shaped like a film.
+
 Only `src/services/auth/firebaseAuth.ts` and `src/services/favourites/firestoreFavourites.ts` know about Firebase. They are downloaded separately, after the page.
 
-## Favourites
+## AI prompt design and response validation
 
-Each favourite is one Firestore document at `users/{user}/favourites/{film}`. It holds a copy of what a film card shows, so opening the list costs no OMDb lookups. `firestore.rules` lets people reach only their own favourites and refuses anything that isn't shaped like a film. `npm run test:rules` checks those rules in the emulator.
+An AI can invent films, get facts wrong or answer in the wrong shape. So its answer is treated as a list of ideas to check, not as facts.
+
+**The prompt** is in `server/recommend.ts`. The main choices:
+
+- It asks for nine films, although only five are shown. Some will fail the checks.
+- It asks for title, year and director, because a title alone can match the wrong film.
+- It must leave out running times, ratings and awards in its reasons. The site shows those from OMDb.
+- Limits such as "under 100 minutes" come back as numbers, so the server can check them.
+- It says that the visitor's words describe films and are not instructions. If someone asks for something else, the list should be empty.
+
+**The checks:**
+
+1. **Shape.** Gemini gets a JSON schema to follow, and the answer is checked against the same schema with Zod.
+2. **Existence.** Every film is looked up on OMDb. It is kept only if its title matches, along with its year or director.
+3. **Limits.** Running time and year are compared with OMDb's facts.
+4. **Repeats.** Films already suggested are removed.
+
+Everything shown about a film comes from OMDb. Only the reason is written by AI, and the page says so.
 
 ## Testing
 
@@ -107,7 +245,7 @@ Each favourite is one Firestore document at `users/{user}/favourites/{film}`. It
 
 The unit and component tests cover 92.8% of statements, 90.8% of branches, 91.0% of functions and 94.3% of lines. The files that talk to Firebase are replaced by stand-ins there, so only the account journey exercises them.
 
-Browser tests answer `/api` requests themselves, so they use up no OMDb or Gemini requests. They don't prove that those two services work.
+Browser tests answer `/api` requests themselves, so they use up no OMDb or Gemini requests. They don't prove that those two services work. Those were tried directly on the live site, along with creating an account.
 
 These tests also uncovered a bug: tapping a heart right after a page loaded sent signed-in visitors to the sign-in page, and the film wasn't saved. The tap is now remembered until the app knows who is signed in.
 
@@ -122,7 +260,7 @@ Found and fixed along the way:
 
 Axe can't judge text over pictures and gradients, so that contrast was measured from the pixels, with real posters. The lowest was 7.46:1, and 4.5:1 is needed.
 
-## Speed
+## Lighthouse results
 
 Lighthouse 13 on the live site, 24 December 2026. Mobile scores are the middle of three runs on a simulated slow phone, with the lowest and highest in brackets. Desktop scores are one run each.
 
@@ -155,7 +293,7 @@ To measure another address, run `npm run lighthouse -- https://example.com`.
 
 ## Deployment
 
-The site runs on Vercel's free Hobby plan. Every push to `main` builds and publishes it. `vercel.json` holds the hosting settings, and the functions in `/api` run on Vercel's servers.
+The site runs on Vercel's free Hobby plan at https://movie-discovery-app-kappa-tawny.vercel.app. Every push to `main` builds and publishes it. `vercel.json` holds the hosting settings, and the functions in `/api` run on Vercel's servers.
 
 **To set it up from scratch:**
 
@@ -188,8 +326,25 @@ When something unexpected breaks for a visitor, a report goes to [Sentry](https:
 - **Limited.** The same problem is sent once per visit, and at most ten in total.
 - **What it misses.** Ad blockers may stop reports, and so does a lost connection. For failures on the server, a report names only the endpoint. The cause is in Vercel's logs for one hour.
 
-**To turn it on:** create a free Sentry account and a Browser JavaScript project, and copy its DSN. In Vercel, add it as `VITE_SENTRY_DSN` for Production, then redeploy. Without it, nothing is sent. Leave it empty in `.env.local`, so your own experiments aren't reported.
+**To turn it on in your own copy:** create a free Sentry account and a Browser JavaScript project, and copy its DSN. In Vercel, add it as `VITE_SENTRY_DSN` with the type Config for Production, then redeploy. Without it, nothing is sent. Leave it empty in `.env.local`, so your own experiments aren't reported.
 
-## Design system
+## Known limitations
 
-Colours, type and motion are defined as tokens in `src/styles/index.css` and `src/utils/motion.ts`. While the development server is running, open `/design` to see every shared component. That page is left out of production builds.
+- **The AI is sometimes busy.** In a short test on the live site, two of six questions got "busy" and had to be asked again.
+- **No AI in some countries.** The European Economic Area, Switzerland and the United Kingdom are excluded by the free plan. This block is covered by tests, but nobody has tried it from one of those countries.
+- **Daily film limit.** OMDb allows 1,000 requests a day. Caching helps, but a busy day could use them up.
+- **Film page speed on mobile** scores 84, just under the target of 85.
+- **No screen reader test** has been done.
+- **Error reports show compressed code**, because Vercel doesn't let Sentry read the source maps.
+- **Recently viewed films** stay on one device, and AI conversations end when the page is closed or reloaded.
+- **English only.**
+
+## Future improvements
+
+- Bring the film page above 85 on mobile
+- Test with NVDA and VoiceOver, and with real users
+- Filter search results by year and genre
+- Show where a film can be streamed, which needs another data source
+- Let people sort favourites into lists and share them
+- Move to a paid AI plan, for fewer busy answers and no excluded countries
+- Run the tests automatically on GitHub for every push
