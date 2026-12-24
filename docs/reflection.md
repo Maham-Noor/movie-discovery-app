@@ -16,7 +16,7 @@ I would check the prices of every service before choosing it, not halfway throug
 
 I would also test in a real browser much earlier. My unit tests were all passing, but the browser tests still found real bugs. The one I remember best: if you tapped the heart right after a page loaded, the film wasn't saved, even if you were signed in. I would never have noticed that by clicking around slowly.
 
-And I would measure speed from the start. Fixing it at the end meant going back to parts I thought were finished.
+And I would measure speed from the start, on a quiet computer. Near the end, one page looked too slow, and I nearly changed code that was fine. The most likely reason was a development server I had forgotten about, which was using up my laptop. After stopping it, the same page passed.
 
 ## What was one unexpected lesson?
 

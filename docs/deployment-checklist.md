@@ -26,8 +26,8 @@ A ticked box was checked. An empty box is not finished, and says why.
 - [x] **Responsive:** tested at 320 px, phone and desktop sizes, without sideways scrolling.
 - [x] **Accessibility audit:** axe finds no violations on any page.
 - [ ] **Screen reader:** not tested yet.
-- [x] **Lighthouse, desktop:** 97 to 100 for performance.
-- [ ] **Lighthouse, mobile:** home 88 and Ask AI 96, but the film page scores 84 and the target is 85.
+- [x] **Lighthouse, desktop:** 98 to 100 for performance.
+- [x] **Lighthouse, mobile:** home 96, film page 89 and Ask AI 98, each the middle of five runs. The target is 85.
 
 ## Running the site
 
@@ -36,6 +36,8 @@ A ticked box was checked. An empty box is not finished, and says why.
 - [x] **Automatic publishing:** a push to `main` updated the live site.
 - [x] **Rollback:** the steps are written down below.
 - [ ] **Rollback practice:** nobody has done a real rollback yet.
+
+**Signed off by:** Maham Noor, 24 December 2026. The three open boxes are known and accepted for this release.
 
 ## How the app fails safely
 
