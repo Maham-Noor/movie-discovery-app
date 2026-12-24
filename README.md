@@ -29,6 +29,9 @@ AI suggestions need a free [Gemini API key](https://aistudio.google.com/apikey) 
 | `npm test` | Run the tests once |
 | `npm run test:coverage` | Run the tests and report coverage |
 | `npm run test:rules` | Test the database security rules (needs Java 25 or newer) |
+| `npm run test:e2e` | Try the built site in a real browser, on desktop and phone sizes (needs Google Chrome) |
+| `npm run test:e2e:accounts` | Do the same for accounts and favourites, on local test accounts (needs Chrome and Java 25 or newer) |
+| `npm run lighthouse` | Measure speed, accessibility, best practices and SEO (needs Chrome) |
 
 ## Film data
 
@@ -90,6 +93,63 @@ Only `src/services/auth/firebaseAuth.ts` and `src/services/favourites/firestoreF
 ## Favourites
 
 Each favourite is one Firestore document at `users/{user}/favourites/{film}`. It holds a copy of what a film card shows, so opening the list costs no OMDb lookups. `firestore.rules` lets people reach only their own favourites and refuses anything that isn't shaped like a film. `npm run test:rules` checks those rules in the emulator.
+
+## Testing
+
+| Kind | What it covers | Result on 24 December 2026 |
+| --- | --- | --- |
+| Unit and component tests | Pages, components, view models and server functions, with made-up answers | 157 pass |
+| Security rules | Who may read and write favourites | 14 pass |
+| Browser tests | Search to film page, AI suggestions, keyboard only, phone menu, no sideways scrolling at 320 px, accessibility | 47 pass, 3 skipped because they suit only one screen size |
+| Account journey | Register, save a film, share favourites with the AI, sign out, sign in again | 1 passes |
+
+The unit and component tests cover 93.8% of statements, 91.3% of branches, 92.2% of functions and 95.4% of lines. The files that talk to Firebase are replaced by stand-ins there, so only the account journey exercises them.
+
+Browser tests answer `/api` requests themselves, so they use up no OMDb or Gemini requests. They don't prove that those two services work.
+
+These tests also uncovered a bug: tapping a heart right after a page loaded sent signed-in visitors to the sign-in page, and the film wasn't saved. The tap is now remembered until the app knows who is signed in.
+
+## Accessibility
+
+The target is WCAG 2.1 AA. Axe finds no violations on any page, on desktop and phone sizes, including loading states, errors, open menus and AI suggestions. Checks like these find only part of all problems, and nobody has tested the site with a screen reader yet.
+
+Found and fixed along the way:
+
+- **Skipped heading level.** Film titles on the favourites page came straight after the page title, two levels down. The film count between them is now a heading.
+- **Answers off screen.** After an AI question, a smooth scroll could still be running when a quick answer arrived, leaving the new heading out of view. The page now jumps there at once.
+
+Axe can't judge text over pictures and gradients, so that contrast was measured from the pixels, with real posters. The lowest was 7.46:1, and 4.5:1 is needed.
+
+## Speed
+
+Lighthouse 13 on the built site, running on a laptop. One run per page:
+
+| Page | Performance, mobile | Performance, desktop | Accessibility | Best practices | SEO |
+| --- | --- | --- | --- | --- | --- |
+| Home | 91 | 99 | 100 | 100 | 100 |
+| Film | 86 | 100 | 100 | 100 | 100 |
+| Ask AI | 94 | 100 | 100 | 100 | 100 |
+
+Mobile scores vary a lot between runs. To see whether the changes below helped, the old and new versions were measured in turns, three times each. These are the middle values, on a simulated slow phone:
+
+| Page | Version | Performance | Blocked time | Largest item shown |
+| --- | --- | --- | --- | --- |
+| Home | Before | 77 | 1,076 ms | 0.8 s |
+| Home | After | 82 | 724 ms | 0.8 s |
+| Film | Before | 71 | 907 ms | 3.4 s |
+| Film | After | 86 | 377 ms | 2.9 s |
+
+So the home page can still fall below the project's minimum of 85 on mobile. The live site has not been measured, because it isn't deployed yet.
+
+What changed:
+
+- The font is requested early, so the browser lays out the text once instead of twice.
+- Loading placeholders share one pulse per group. Before, dozens of separate animations ran at once.
+- Rows further down the home page are laid out only when they are nearly on screen.
+- The Ask AI and favourites pages, and the animation code only favourites needs, are downloaded separately. The main script shrank from 156 kB to 137 kB (compressed).
+- A missing `robots.txt` was added, which raised SEO from 91–92 to 100.
+
+To measure another address, run `npm run lighthouse -- https://example.com`.
 
 ## Design system
 
