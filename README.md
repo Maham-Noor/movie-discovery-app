@@ -6,7 +6,7 @@ A cinematic movie discovery application with AI-assisted recommendations, built 
 
 ## Run it locally
 
-Requires Node.js 22 or newer.
+Requires Node.js 24, the version the live site uses too.
 
 ```bash
 npm install
