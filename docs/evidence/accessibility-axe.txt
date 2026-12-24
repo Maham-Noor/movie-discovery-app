@@ -1,0 +1,25 @@
+axe-core on the live site, 24 December 2026
+https://movie-discovery-app-kappa-tawny.vercel.app
+Rules: WCAG 2.0, 2.1 and 2.2 A and AA, plus best practices
+
+page                              size      violations  rules passed  needs a person to check
+Home                              desktop   0           48            color-contrast
+Search results                    desktop   0           48            color-contrast
+Discover                          desktop   0           47            nothing
+Film page                         desktop   0           44            color-contrast
+Ask AI                            desktop   0           43            nothing
+Sign in                           desktop   0           45            color-contrast
+Register                          desktop   0           46            color-contrast
+Reset password                    desktop   0           44            color-contrast
+Not found                         desktop   0           37            nothing
+Ask AI with suggestions           desktop   0           43            nothing
+Error message                     desktop   0           39            nothing
+Home                              phone     0           48            color-contrast
+Search results                    phone     0           47            nothing
+Discover                          phone     0           47            nothing
+Film page                         phone     0           44            color-contrast
+Ask AI                            phone     0           43            nothing
+Sign in                           phone     0           45            color-contrast
+Register                          phone     0           46            color-contrast
+Reset password                    phone     0           44            color-contrast
+Not found                         phone     0           39            color-contrast

@@ -1,0 +1,233 @@
+npm run test:coverage, 24 December 2026
+
+ ✓ src/components/movies/CollectionSection.test.tsx > Discover collection > announces loading, then shows the films 1345ms
+ ✓ src/components/layout/Layout.test.tsx > Page changes > marks the current page, updates the title and moves focus to the content 1587ms
+ ✓ src/components/movies/CollectionSection.test.tsx > Discover collection > explains a failure and recovers when trying again 731ms
+ ✓ src/components/movies/CollectionSection.test.tsx > Discover collection > tells the visitor when the server cannot be reached 404ms
+ ✓ src/pages/DiscoverPage.test.tsx > Searching > waits for a pause in typing, then searches once and updates the address 2603ms
+ ✓ src/components/layout/Layout.test.tsx > Page changes > leaves focus alone on first load, so Tab reaches the skip link first 475ms
+ ✓ src/pages/accounts.test.tsx > Signing in > returns to the protected page the visitor asked for 2827ms
+ ✓ src/pages/AskPage.test.tsx > Asking for films > sends a mood and shows each film with its reason 2589ms
+ ✓ src/pages/DiscoverPage.test.tsx > Searching > searches at once on Enter, even for one letter 591ms
+ ✓ src/pages/AskPage.test.tsx > Asking for films > does nothing when the box is empty 480ms
+ ✓ src/pages/DiscoverPage.test.tsx > Searching > opens a shared address with the box filled in 565ms
+ ✓ src/components/layout/Layout.test.tsx > Mobile menu > opens and closes from its buttons 1081ms
+ ✓ src/pages/favourites.test.tsx > Without an account > asks to sign in and then returns to the film 3497ms
+ ✓ src/pages/DiscoverPage.test.tsx > Searching > clears the search and returns to the suggestions 376ms
+ ✓ src/pages/accounts.test.tsx > Signing in > still returns there after switching to creating an account 1486ms
+ ✓ src/pages/favourites.test.tsx > Before the app knows who is signed in > keeps the tap and saves the film once it does 417ms
+ ✓ src/pages/HomePage.test.tsx > Film of the day > links to its own page 3190ms
+ ✓ src/components/layout/Layout.test.tsx > Mobile menu > closes when the logo is chosen, even on the home page 784ms
+ ✓ src/pages/AskPage.test.tsx > Asking for films > refines with everything asked and suggested before, then starts over 1281ms
+ ✓ src/pages/favourites.test.tsx > Before the app knows who is signed in > keeps the tap and asks visitors without an account to sign in 498ms
+ ✓ src/components/layout/Layout.test.tsx > Mobile menu > closes after a link is chosen 696ms
+ ✓ src/pages/DiscoverPage.test.tsx > Searching > shows the right words in the box after going back 925ms
+ ✓ src/pages/accounts.test.tsx > Signing in > gives the same answer for a wrong password and an unknown email 1192ms
+ ✓ src/pages/MoviePage.test.tsx > Film page > announces loading, then shows the film and names the tab after it 592ms
+ ✓ src/pages/DiscoverPage.test.tsx > Searching > ignores a slow answer to an earlier search 927ms
+ ✓ src/pages/MoviePage.test.tsx > Film page > leaves out every unknown fact instead of showing blanks 460ms
+ ✓ src/pages/favourites.test.tsx > With an account > saves a film from its card and lists it, newest first 1340ms
+ ✓ src/pages/MoviePage.test.tsx > Film page > points to search when the film does not exist 394ms
+ ✓ src/pages/AskPage.test.tsx > Asking for films > keeps the suggestions while a film is opened 1566ms
+ ✓ src/pages/accounts.test.tsx > Signing in > explains auth/network-request-failed 1137ms
+ ✓ src/pages/HomePage.test.tsx > Film of the day > steps aside quietly when it cannot load 2578ms
+ ✓ src/pages/DiscoverPage.test.tsx > Results > moves between pages and puts focus back at the top of the results 1238ms
+ ✓ src/pages/MoviePage.test.tsx > Film page > recovers from a temporary problem 578ms
+ ✓ src/pages/AskPage.test.tsx > Asking for films > keeps keyboard focus on the page when buttons disappear 807ms
+ ✓ src/pages/DiscoverPage.test.tsx > Results > gives advice when nothing matches 318ms
+ ✓ src/pages/favourites.test.tsx > With an account > removes a film, keeps keyboard focus on the page, and can undo 1304ms
+ ✓ src/pages/accounts.test.tsx > Signing in > explains auth/too-many-requests 1027ms
+ ✓ src/pages/AskPage.test.tsx > Asking for films > says so when no film fits 518ms
+ ✓ src/pages/DiscoverPage.test.tsx > Results > leads back from a page that does not exist 387ms
+ ✓ src/routes/AppRoutes.test.tsx > App routes > shows the home page at the root path 608ms
+ ✓ src/pages/favourites.test.tsx > With an account > puts things back and says so when saving fails 625ms
+ ✓ src/pages/DiscoverPage.test.tsx > Results > does not offer a retry when the search itself is too broad 316ms
+ ✓ src/pages/accounts.test.tsx > Signing in > explains auth/user-disabled 881ms
+ ✓ src/pages/AskPage.test.tsx > Asking for films > explains a failure and can send the same request again 801ms
+ ✓ src/components/common/Button.test.tsx > Button > runs its action when clicked 200ms
+ ✓ src/components/common/Button.test.tsx > Button > blocks repeat clicks and reports that it is busy while loading 81ms
+ ✓ src/routes/AppRoutes.test.tsx > App routes > offers a way home from an unknown address 697ms
+ ✓ src/pages/favourites.test.tsx > With an account > saves the last of several quick taps 672ms
+ ✓ src/pages/DiscoverPage.test.tsx > Home search > opens the results on the Discover page 750ms
+ ✓ src/components/common/Button.test.tsx > Button > does not submit a surrounding form unless asked to 119ms
+ ✓ src/pages/favourites.test.tsx > With an account > invites the visitor to find a film when the list is empty 340ms
+ ✓ src/pages/AskPage.test.tsx > Asking for films > does not offer to repeat a request that can never work 517ms
+ ✓ src/pages/HomePage.test.tsx > Collections > shows each collection as a named list of films 2563ms
+ ✓ src/pages/favourites.test.tsx > With an account > explains unavailable and can try again 324ms
+ ✓ src/pages/accounts.test.tsx > Signing in > explains auth/something-new 897ms
+ ✓ src/pages/AskPage.test.tsx > Asking for films > fills in a mood chosen on the home page without sending it 560ms
+ ✓ src/pages/favourites.test.tsx > With an account > explains permission-denied and can try again 290ms
+ ✓ src/pages/AskPage.test.tsx > Favourites > offers nothing to share without an account 109ms
+ ✓ server/api.test.ts > GET /api/search > returns tidy films, without duplicates, and a page count 129ms
+ ✓ server/api.test.ts > GET /api/search > treats "not found" as an empty result, not an error 11ms
+ ✓ server/api.test.ts > GET /api/search > rejects a bad query () without spending an OMDb request 22ms
+ ✓ server/api.test.ts > GET /api/search > rejects a bad query (title=%20) without spending an OMDb request 4ms
+ ✓ server/api.test.ts > GET /api/search > rejects a bad query (title=alien&page=0) without spending an OMDb request 3ms
+ ✓ server/api.test.ts > GET /api/search > rejects a bad query (title=alien&page=101) without spending an OMDb request 4ms
+ ✓ server/api.test.ts > GET /api/search > rejects a bad query (title=alien&page=x) without spending an OMDb request 4ms
+ ✓ server/api.test.ts > GET /api/search > finds a very short title by looking for an exact match 20ms
+ ✓ server/api.test.ts > GET /api/search > does not trust a guess that is a different film 7ms
+ ✓ server/api.test.ts > GET /api/search > reports too_broad with status 400 7ms
+ ✓ server/api.test.ts > GET /api/search > reports rate_limited with status 429 5ms
+ ✓ server/api.test.ts > GET /api/search > reports not_configured with status 500 4ms
+ ✓ server/api.test.ts > GET /api/search > reports unavailable with status 502 9ms
+ ✓ server/api.test.ts > GET /api/search > reports unavailable with status 502 11ms
+ ✓ server/api.test.ts > GET /api/search > says so when no key is set up 4ms
+ ✓ server/api.test.ts > GET /api/search > never reveals the key, even when the network error contains it 67ms
+ ✓ server/recommend.test.ts > Checking what the AI suggests > uses facts from OMDb and only the reason from the AI 136ms
+ ✓ server/recommend.test.ts > Checking what the AI suggests > drops films that do not exist or are a different film 18ms
+ ✓ server/recommend.test.ts > Checking what the AI suggests > accepts a later release year when the director matches 13ms
+ ✓ server/recommend.test.ts > Checking what the AI suggests > enforces the limits the visitor asked for 20ms
+ ✓ server/recommend.test.ts > Checking what the AI suggests > never repeats films already seen or in favourites 12ms
+ ✓ server/recommend.test.ts > Checking what the AI suggests > answers with no films when nothing suits 8ms
+ ✓ server/api.test.ts > GET /api/movies > adds the rating and genres 19ms
+ ✓ server/api.test.ts > GET /api/movies > turns "N/A" into empty values 8ms
+ ✓ server/api.test.ts > GET /api/movies > still returns the other films when one lookup fails 10ms
+ ✓ server/api.test.ts > GET /api/movies > rejects a bad list () 9ms
+ ✓ server/api.test.ts > GET /api/movies > rejects a bad list (ids=) 4ms
+ ✓ server/api.test.ts > GET /api/movies > rejects a bad list (ids=abc) 3ms
+ ✓ server/api.test.ts > GET /api/movies > rejects a bad list (ids=tt0041959,tt0041959,tt0041959,tt0041959,tt0041959,tt0041959,tt0041959,tt0041959,tt0041959,tt0041959,tt0041959,tt0041959,tt0041959) 4ms
+ ✓ server/api.test.ts > GET /api/movie > turns text into lists and numbers, and keeps the IMDb score once 18ms
+ ✓ server/api.test.ts > GET /api/movie > handles a film OMDb knows almost nothing about 10ms
+ ✓ server/api.test.ts > GET /api/movie > separates an unknown film from a badly written ID 6ms
+ ✓ server/api.test.ts > Punctuation > turns OMDb’s HTML codes back into characters 5ms
+ ✓ server/recommend.test.ts > Checking what the AI suggests > reports an OMDb failure instead of claiming nothing fits 71ms
+ ✓ server/recommend.test.ts > When Gemini misbehaves > asks another model when the first is busy 17ms
+ ✓ server/recommend.test.ts > When Gemini misbehaves > asks another model when the first is over its limit 11ms
+ ✓ server/recommend.test.ts > When Gemini misbehaves > asks another model when the first sends broken JSON 10ms
+ ✓ server/recommend.test.ts > When Gemini misbehaves > asks another model when the first sends the wrong shape 16ms
+ ✓ server/recommend.test.ts > When Gemini misbehaves > asks another model when the first is cut off 13ms
+ ✓ server/recommend.test.ts > When Gemini misbehaves > asks another model when the first cannot be reached 12ms
+ ✓ src/pages/accounts.test.tsx > Signing in > says so when accounts are not set up, and still shows films 862ms
+ ✓ server/recommend.test.ts > When Gemini misbehaves > says it is busy when every model fails 29ms
+ ✓ server/recommend.test.ts > When Gemini misbehaves > does not ask again when the request was refused 8ms
+ ✓ server/recommend.test.ts > When Gemini misbehaves > never reveals the key when it is missing or rejected 5ms
+ ✓ server/recommend.test.ts > When Gemini misbehaves > never reveals the key when it is missing or rejected 8ms
+ ✓ server/recommend.test.ts > When Gemini misbehaves > sends the key in a header, never in the address or the logs 14ms
+ ✓ server/recommend.test.ts > Who may ask > rejects a bad request without asking Gemini 7ms
+ ✓ server/recommend.test.ts > Who may ask > rejects a bad request without asking Gemini 4ms
+ ✓ server/recommend.test.ts > Who may ask > rejects a bad request without asking Gemini 4ms
+ ✓ server/recommend.test.ts > Who may ask > rejects a bad request without asking Gemini 10ms
+ ✓ server/recommend.test.ts > Who may ask > rejects a bad request without asking Gemini 4ms
+ ✓ server/recommend.test.ts > Who may ask > rejects anything that is not JSON 4ms
+ ✓ server/recommend.test.ts > Who may ask > sends nothing to Google from DE 5ms
+ ✓ server/recommend.test.ts > Who may ask > sends nothing to Google from GB 4ms
+ ✓ server/recommend.test.ts > Who may ask > sends nothing to Google from CH 4ms
+ ✓ server/recommend.test.ts > Who may ask > sends nothing to Google from NO 4ms
+ ✓ server/recommend.test.ts > Who may ask > sends nothing to Google from RE 5ms
+ ✓ src/pages/favourites.test.tsx > With an account > never shows one user the films of another 690ms
+ ✓ server/api.test.ts > Server cache > looks each film up only once a day 23ms
+ ✓ server/api.test.ts > Server cache > does not remember failures 7ms
+ ✓ server/recommend.test.ts > Who may ask > slows down one visitor without affecting others 31ms
+ ✓ src/services/monitoring/reportError.test.ts > reportError > does nothing until an address is set 54ms
+ ✓ src/services/monitoring/reportError.test.ts > reportError > sends the same problem once 91ms
+ ✓ src/services/monitoring/reportError.test.ts > reportError > stops after ten problems in one visit 45ms
+ ✓ src/services/monitoring/reportError.test.ts > reportError > ignores browser extensions and things that are not errors 32ms
+ ✓ src/services/monitoring/reportError.test.ts > Failed requests > are reported without what the visitor searched for 79ms
+ ✓ src/pages/accounts.test.tsx > Creating an account > points at the first field to fix, then clears the message once fixed 1002ms
+ ✓ src/services/monitoring/reportError.test.ts > Failed requests > are not reported when they are part of normal use 31ms
+ ✓ src/services/monitoring/reportError.test.ts > removes personal data from a report 3ms
+ ✓ src/pages/AskPage.test.tsx > Favourites > shares titles only after the visitor agrees 1563ms
+ ✓ src/pages/accounts.test.tsx > Creating an account > says when the email is already used 882ms
+ ✓ src/services/recentMovies.test.ts > recentMovies > keeps the newest first, without repeats, and survives a reload 22ms
+ ✓ src/services/recentMovies.test.ts > recentMovies > keeps only the last 12 7ms
+ ✓ src/services/recentMovies.test.ts > recentMovies > ignores damaged data (not json) 3ms
+ ✓ src/services/recentMovies.test.ts > recentMovies > ignores damaged data ({"id":1}) 18ms
+ ✓ src/services/recentMovies.test.ts > recentMovies > ignores damaged data ([null, 5, {"id": 1}]) 2ms
+ ✓ src/pages/HomePage.test.tsx > Collections > explains a failure in one row, leaves the others alone, and recovers 2882ms
+ ✓ src/components/common/ErrorBoundary.test.tsx > replaces a crashed page with a message and leaves the rest alone 191ms
+ ✓ src/pages/accounts.test.tsx > Creating an account > can show the password 232ms
+ ✓ src/components/movies/MovieCard.test.tsx > MovieCard > links to the film and shows its title, year and rating 222ms
+ ✓ src/components/movies/MovieCard.test.tsx > MovieCard > leaves out details OMDb does not have 34ms
+ ✓ src/components/movies/MovieCard.test.tsx > Poster > shows a lettered cover when there is no artwork 15ms
+ ✓ src/components/movies/MovieCard.test.tsx > Poster > switches to the lettered cover when the image fails, then recovers for a new film 28ms
+ ✓ src/components/movies/filmDetails.test.tsx > Rating > describes the score in words for screen readers 49ms
+ ✓ src/components/movies/filmDetails.test.tsx > Rating > shows nothing when the film has no score 9ms
+ ✓ src/components/movies/filmDetails.test.tsx > CreditBlock > lists names under each credit and leaves out empty credits 23ms
+ ✓ src/utils/pageItems.test.ts > pageItems > page 1 of 1 14ms
+ ✓ src/utils/pageItems.test.ts > pageItems > page 1 of 3 2ms
+ ✓ src/utils/pageItems.test.ts > pageItems > page 1 of 54 1ms
+ ✓ src/utils/pageItems.test.ts > pageItems > page 5 of 54 1ms
+ ✓ src/utils/pageItems.test.ts > pageItems > page 54 of 54 1ms
+ ✓ src/utils/pageItems.test.ts > pageItems > page 4 of 7 1ms
+ ✓ src/pages/accounts.test.tsx > Resetting a password > never reveals whether ada@example.com exists 596ms
+ ✓ src/utils/pickForToday.test.ts > stays the same all day and moves on at midnight 15ms
+ ✓ src/utils/pickForToday.test.ts > uses every item before repeating 2ms
+ ✓ src/pages/HomePage.test.tsx > Collections > tells the visitor when the server cannot be reached 921ms
+ ✓ src/utils/formatRuntime.test.ts > writes 104 minutes as 1 hr 44 min 11ms
+ ✓ src/utils/formatRuntime.test.ts > writes 120 minutes as 2 hr 1ms
+ ✓ src/utils/formatRuntime.test.ts > writes 45 minutes as 45 min 1ms
+ ✓ src/pages/accounts.test.tsx > Resetting a password > never reveals whether nobody@example.com exists 555ms
+ ✓ src/pages/accounts.test.tsx > A signed-in visitor > goes straight to a protected page 76ms
+ ✓ src/pages/accounts.test.tsx > A signed-in visitor > has no use for the sign-in page 178ms
+ ✓ src/pages/accounts.test.tsx > A signed-in visitor > can sign out 184ms
+ ✓ src/pages/HomePage.test.tsx > Browse by genre > loads a genre only when it is chosen 1110ms
+ ✓ src/pages/HomePage.test.tsx > Recently viewed > appears after opening a film and can be cleared 1094ms
+ ✓ src/pages/favourites.test.tsx > Notices > disappear by themselves 9202ms
+ Test Files  20 passed (20)
+      Tests  164 passed (164)
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   92.79 |    90.84 |      91 |   94.34 |                   
+ api               |   96.77 |      100 |   88.88 |     100 |                   
+  recommend.ts     |    92.3 |      100 |   66.66 |     100 |                   
+ server            |   98.59 |     90.2 |     100 |   99.44 |                   
+  gemini.ts        |     100 |    85.71 |     100 |     100 | 69,75,95-96       
+  http.ts          |     100 |    71.42 |     100 |     100 | 38-39             
+  omdb.ts          |   98.13 |    90.62 |     100 |   98.86 | 177               
+  recommend.ts     |     100 |    96.87 |     100 |     100 | 56                
+  visitors.ts      |   94.73 |    91.66 |     100 |     100 | 38                
+ ...components/ask |     100 |    97.89 |     100 |     100 |                   
+  AskForm.tsx      |     100 |    86.66 |     100 |     100 | 82-83             
+ ...ponents/common |    93.1 |    94.54 |   93.75 |   96.29 |                   
+  ...rBoundary.tsx |   85.71 |      100 |      75 |   83.33 | 32                
+  Pagination.tsx   |      75 |    78.57 |     100 |     100 | 15,33-34          
+ ...omponents/home |     100 |    93.75 |     100 |     100 |                   
+  FilmOfTheDay.tsx |     100 |       90 |     100 |     100 | 15                
+ ...ponents/layout |   96.61 |    94.73 |   92.59 |   96.22 |                   
+  Footer.tsx       |     100 |       50 |     100 |     100 | 35                
+  Header.tsx       |     100 |       50 |     100 |     100 | 23                
+  Notices.tsx      |   88.23 |      100 |   77.77 |   86.66 | 34,36             
+ ...ponents/movies |   93.33 |    97.77 |   85.71 |   92.68 |                   
+  ...eCarousel.tsx |   83.33 |      100 |   66.66 |   83.33 | 42,68             
+  Poster.tsx       |   83.33 |       95 |   66.66 |   83.33 | 51                
+ ...movies/details |     100 |    92.85 |     100 |     100 |                   
+  ...tailsView.tsx |     100 |    91.66 |     100 |     100 | 46                
+  MovieFacts.tsx   |     100 |    83.33 |     100 |     100 | 7                 
+ ...ponents/search |   95.12 |     92.5 |     100 |   97.36 |                   
+  ...chResults.tsx |    93.1 |    91.66 |     100 |   96.15 | 81                
+ src/hooks         |   91.66 |    72.72 |   93.33 |   94.87 |                   
+  useForm.ts       |   96.66 |       75 |     100 |     100 | 34,41             
+  ...asScrolled.ts |   88.88 |      100 |      80 |     100 |                   
+  ...outeChange.ts |     100 |       75 |     100 |     100 | 19                
+  ...crollEdges.ts |      76 |       40 |   83.33 |   81.81 | 30-33             
+ src/pages         |   90.47 |       96 |      85 |   91.37 |                   
+  AccountPage.tsx  |   85.71 |       50 |     100 |     100 | 12                
+  ...ystemPage.tsx |       0 |      100 |       0 |       0 | 12-45             
+  ...ritesPage.tsx |     100 |    95.23 |     100 |     100 | 25                
+ src/routes        |   87.87 |    93.33 |      75 |    92.3 |                   
+  AppRoutes.tsx    |      80 |       75 |   71.42 |   83.33 | 25                
+  lazyPage.ts      |   71.42 |      100 |      60 |      75 | 16                
+ src/services/api  |   96.77 |    84.61 |    90.9 |     100 |                   
+  client.ts        |   96.29 |    83.33 |   85.71 |     100 | 28-30             
+ src/services/auth |   71.42 |    59.25 |   70.83 |    75.6 |                   
+  auth.ts          |   96.87 |    83.33 |     100 |     100 | 35-55             
+  authError.ts     |      90 |    85.71 |     100 |     100 | 43                
+  firebaseAuth.ts  |       0 |        0 |       0 |       0 | 23-49             
+ ...ces/favourites |   51.85 |    33.33 |   61.53 |   42.85 |                   
+  ...Favourites.ts |       0 |        0 |       0 |       0 | 22-65             
+ ...vices/firebase |       0 |      100 |     100 |       0 |                   
+  app.ts           |       0 |      100 |     100 |       0 | 4                 
+ ...ces/monitoring |   54.83 |    76.47 |      40 |      52 |                   
+  reportError.ts   |   77.77 |      100 |   42.85 |   83.33 | 26-27             
+  sentry.ts        |   23.07 |    33.33 |   33.33 |   23.07 | 27-52             
+ src/utils         |     100 |    96.29 |     100 |     100 |                   
+  errorMessage.ts  |     100 |       75 |     100 |     100 | 20                
+ src/viewmodels    |   97.22 |    89.33 |     100 |     100 |                   
+  ...sProvider.tsx |   95.65 |       90 |     100 |     100 | 60,71-74          
+  useFavourites.ts |   96.42 |    92.85 |     100 |     100 | 21                
+  ...mendations.ts |   96.77 |    66.66 |     100 |     100 | 58-68             
+  ...earchQuery.ts |     100 |    95.23 |     100 |     100 | 47                
+  useSession.ts    |      80 |       50 |     100 |     100 | 16                
+-------------------|---------|----------|---------|---------|-------------------

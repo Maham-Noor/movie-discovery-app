@@ -1,0 +1,22 @@
+Lighthouse 13 on the live site, 24 December 2026
+https://movie-discovery-app-kappa-tawny.vercel.app
+
+page        device    run  performance  accessibility  best practices  seo   largest paint  blocked
+Home        mobile    1    94           100            100             100   2.2 s          55 ms
+Home        mobile    2    96           100            100             100   1.9 s          129 ms
+Home        mobile    3    89           100            100             100   2.1 s          342 ms
+Home        mobile    4    98           100            100             100   1.9 s          76 ms
+Home        mobile    5    97           100            100             100   1.9 s          95 ms
+Film page   mobile    1    89           100            100             100   3.0 s          215 ms
+Film page   mobile    2    85           100            100             100   2.9 s          371 ms
+Film page   mobile    3    78           100            100             100   2.9 s          603 ms
+Film page   mobile    4    93           100            100             100   2.9 s          95 ms
+Film page   mobile    5    93           100            100             100   2.9 s          94 ms
+Ask AI      mobile    1    90           100            100             100   2.4 s          248 ms
+Ask AI      mobile    2    98           100            100             100   2.3 s          18 ms
+Ask AI      mobile    3    98           100            100             100   2.3 s          0 ms
+Ask AI      mobile    4    98           100            100             100   2.3 s          0 ms
+Ask AI      mobile    5    97           100            100             100   2.4 s          68 ms
+Home        desktop   1    98           100            100             100   1.0 s          0 ms
+Film page   desktop   1    98           100            100             100   1.0 s          0 ms
+Ask AI      desktop   1    100          100            100             100   0.5 s          0 ms

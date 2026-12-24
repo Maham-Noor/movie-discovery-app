@@ -29,7 +29,7 @@ See also the [deployment checklist](docs/deployment-checklist.md) and the [refle
 
 ## Project brief
 
-Movie Discovery is a React and TypeScript application that helps people decide what to watch. Visitors can search real film data, browse collections picked by hand, or describe a mood in their own words and get up to five films, each with a reason. People with an account can save favourites and use them to shape the AI's suggestions. The aim was a real product and not a demo: it works on phones and with a keyboard, handles failures, is tested in a real browser, and is deployed with error tracking and a way back if a release breaks.
+Movie Discovery is a React and TypeScript application that helps people decide what to watch. Visitors can search real film data, browse collections picked by hand, or describe a mood in their own words and get up to five films, each with a reason. People with an account can save favourites and use them to shape the AI's suggestions. The idea was chosen because this is a problem where AI truly helps, since people think in moods and not in titles, and because its answers can be checked against real film data. The aim was a real product and not a demo: it works on phones and with a keyboard, handles failures, is tested in a real browser, and is deployed with error tracking and a way back if a release breaks.
 
 ## Problem and target users
 
@@ -107,7 +107,7 @@ src/
 e2e/                Tests in a real browser
 rules/              Tests for the database security rules
 scripts/            Speed measurement
-docs/               Deployment checklist and reflection
+docs/               Deployment checklist, reflection and test evidence
 firestore.rules     Who may read and write favourites
 vercel.json         Hosting settings
 ```
@@ -243,6 +243,8 @@ Everything shown about a film comes from OMDb. Only the reason is written by AI,
 | Browser tests | Search to film page, AI suggestions, keyboard only, phone menu, no sideways scrolling at 320 px, accessibility, error reports | 53 pass, 3 skipped because they suit only one screen size |
 | Account journey | Register, save a film, share favourites with the AI, sign out, sign in again | 1 passes |
 
+The real output of these runs is in [docs/evidence](docs/evidence).
+
 The unit and component tests cover 92.8% of statements, 90.8% of branches, 91.0% of functions and 94.3% of lines. The files that talk to Firebase are replaced by stand-ins there, so only the account journey exercises them.
 
 Browser tests answer `/api` requests themselves, so they use up no OMDb or Gemini requests. They don't prove that those two services work. Those were tried directly on the live site, along with creating an account.
@@ -251,7 +253,7 @@ These tests also uncovered a bug: tapping a heart right after a page loaded sent
 
 ## Accessibility
 
-The target is WCAG 2.1 AA. Axe finds no violations on any page, on desktop and phone sizes, including loading states, errors, open menus and AI suggestions. Checks like these find only part of all problems, and nobody has tested the site with a screen reader yet.
+The target is WCAG 2.1 AA. Axe finds no violations on any page, on desktop and phone sizes, including loading states, errors, open menus and AI suggestions. Checks like these find only part of all problems, and nobody has tested the site with a screen reader yet. The results for each page of the live site are in [docs/evidence/accessibility-axe.txt](docs/evidence/accessibility-axe.txt).
 
 Found and fixed along the way:
 
@@ -262,15 +264,17 @@ Axe can't judge text over pictures and gradients, so that contrast was measured 
 
 ## Lighthouse results
 
-Lighthouse 13 on the live site, 24 December 2026. Mobile scores are the middle of three runs on a simulated slow phone, with the lowest and highest in brackets. Desktop scores are one run each.
+Lighthouse 13 on the live site, 24 December 2026. Mobile scores are the middle of five runs on a simulated slow phone, with the lowest and highest in brackets. Desktop scores are one run each.
 
 | Page | Performance, mobile | Performance, desktop | Accessibility | Best practices | SEO |
 | --- | --- | --- | --- | --- | --- |
-| Home | 88 (83–90) | 98 | 100 | 100 | 100 |
-| Film | 84 (80–90) | 97 | 100 | 100 | 100 |
-| Ask AI | 96 (93–97) | 100 | 100 | 100 | 100 |
+| Home | 96 (89–98) | 98 | 100 | 100 | 100 |
+| Film | 89 (78–93) | 98 | 100 | 100 | 100 |
+| Ask AI | 98 (90–98) | 100 | 100 | 100 | 100 |
 
-The project's minimum is 85, so the film page is just below it on mobile. The scores also depend on the computer that measures: this laptop was slow and its speed varied between runs.
+The project's minimum is 85, and every page's middle score is above it. Single runs can still fall below, as one did for the film page.
+
+The scores depend on the computer that measures. An earlier measurement gave the film page only 84, most likely because a forgotten development server was using up the laptop. After stopping it, the same version scored 89. Every run is listed in [docs/evidence/lighthouse.txt](docs/evidence/lighthouse.txt).
 
 To see whether the changes below helped, the old and new versions were measured in turns on the laptop, three times each. These are the middle values on mobile:
 
@@ -333,7 +337,7 @@ When something unexpected breaks for a visitor, a report goes to [Sentry](https:
 - **The AI is sometimes busy.** In a short test on the live site, two of six questions got "busy" and had to be asked again.
 - **No AI in some countries.** The European Economic Area, Switzerland and the United Kingdom are excluded by the free plan. This block is covered by tests, but nobody has tried it from one of those countries.
 - **Daily film limit.** OMDb allows 1,000 requests a day. Caching helps, but a busy day could use them up.
-- **Film page speed on mobile** scores 84, just under the target of 85.
+- **The film page is the slowest page** on phones. Its middle score is 89, but one of five runs gave 78.
 - **No screen reader test** has been done.
 - **Error reports show compressed code**, because Vercel doesn't let Sentry read the source maps.
 - **Recently viewed films** stay on one device, and AI conversations end when the page is closed or reloaded.
@@ -341,7 +345,7 @@ When something unexpected breaks for a visitor, a report goes to [Sentry](https:
 
 ## Future improvements
 
-- Bring the film page above 85 on mobile
+- Make the film page faster on phones
 - Test with NVDA and VoiceOver, and with real users
 - Filter search results by year and genre
 - Show where a film can be streamed, which needs another data source
