@@ -1,0 +1,33 @@
+rules_version = '2';
+
+// Firestore checks these on Google's servers for every request, so they hold
+// even if someone changes or bypasses the website. Anything not allowed here
+// is refused.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/favourites/{movieId} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      function isFilm(film) {
+        let fields = ['title', 'year', 'posterUrl', 'rating', 'genres', 'addedAt'];
+        return film.keys().hasOnly(fields)
+          && film.keys().hasAll(fields)
+          && film.title is string && film.title.size() > 0 && film.title.size() <= 500
+          && (film.year == null || film.year is int)
+          && (film.posterUrl == null
+            || (film.posterUrl is string && film.posterUrl.size() <= 1000
+              && film.posterUrl.matches('https://.*')))
+          && (film.rating == null || film.rating is number)
+          && film.genres is list && film.genres.size() <= 20
+          && film.addedAt == request.time;
+      }
+
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner()
+        && movieId.matches('tt[0-9]{7,10}')
+        && isFilm(request.resource.data);
+    }
+  }
+}

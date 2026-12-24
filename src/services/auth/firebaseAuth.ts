@@ -1,4 +1,3 @@
-import { initializeApp } from 'firebase/app'
 import {
   browserLocalPersistence,
   connectAuthEmulator,
@@ -12,17 +11,12 @@ import {
   type User as FirebaseUser,
 } from 'firebase/auth'
 import type { Credentials, User } from '@/models/user'
+import { app } from '../firebase/app'
 
 /*
  * The only file that knows about Firebase Auth. It is loaded on demand by
  * auth.ts, which keeps Firebase out of the first download.
  */
-const app = initializeApp({
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
-})
 
 // Remembers the visitor after the browser closes. The second option is a
 // fallback for browsers that block the first.

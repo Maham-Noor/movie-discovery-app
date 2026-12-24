@@ -9,14 +9,15 @@
   "scripts": {
     "dev": "vite",
     "dev:emulator": "vite --mode emulator --port 5174 --strictPort",
-    "emulator": "npx --yes firebase-tools@16 emulators:start --only auth --project demo-movie-discovery",
+    "emulator": "npx --yes firebase-tools@16 emulators:start --only auth,firestore --project demo-movie-discovery",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:rules": "npx --yes firebase-tools@16 emulators:exec --only firestore --project demo-movie-discovery \"vitest run --config vitest.rules.config.ts\""
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
@@ -30,6 +31,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",

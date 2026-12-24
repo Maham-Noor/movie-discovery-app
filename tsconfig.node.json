@@ -15,5 +15,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["vite.config.ts", "server", "api"]
+  "include": ["vite.config.ts", "vitest.rules.config.ts", "server", "api", "rules"]
 }
