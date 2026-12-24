@@ -217,6 +217,14 @@ describe('GET /api/movie', () => {
   })
 })
 
+describe('Punctuation', () => {
+  it('turns OMDb’s HTML codes back into characters', async () => {
+    omdbReplies({ ...details, Title: 'Dan O&apos;Bannon &amp; the &quot;Alien&quot;' })
+    const response = await call(getMovies, 'ids=tt0041959')
+    expect(await response.json()).toMatchObject([{ title: 'Dan O\'Bannon & the "Alien"' }])
+  })
+})
+
 describe('Server cache', () => {
   it('looks each film up only once a day', async () => {
     omdbReplies(details)

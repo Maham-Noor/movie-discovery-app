@@ -11,11 +11,25 @@ export const imdbIdSchema = z.string().regex(/^tt\d{7,10}$/)
 
 const failureSchema = z.object({ Response: z.literal('False'), Error: z.string() })
 
+const entities: Record<string, string> = {
+  '&apos;': "'",
+  '&#39;': "'",
+  '&quot;': '"',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&amp;': '&',
+}
+
+/** OMDb sometimes writes punctuation as HTML codes: "Dan O&apos;Bannon". */
+const text = z
+  .string()
+  .transform((value) => value.replace(/&(?:apos|#39|quot|lt|gt|amp);/g, (code) => entities[code] ?? code))
+
 const searchItemSchema = z.object({
   imdbID: z.string(),
-  Title: z.string(),
-  Year: z.string(),
-  Poster: z.string(),
+  Title: text,
+  Year: text,
+  Poster: text,
 })
 
 const searchSchema = z.object({
@@ -23,23 +37,23 @@ const searchSchema = z.object({
   totalResults: z.coerce.number(),
 })
 
-const movieSchema = searchItemSchema.extend({ Genre: z.string(), imdbRating: z.string() })
+const movieSchema = searchItemSchema.extend({ Genre: text, imdbRating: text })
 
 const detailsSchema = movieSchema.extend({
-  Rated: z.string(),
-  Released: z.string(),
-  Runtime: z.string(),
-  Director: z.string(),
-  Writer: z.string(),
-  Actors: z.string(),
-  Plot: z.string(),
-  Language: z.string(),
-  Country: z.string(),
-  Awards: z.string(),
-  Ratings: z.array(z.object({ Source: z.string(), Value: z.string() })),
-  imdbVotes: z.string(),
+  Rated: text,
+  Released: text,
+  Runtime: text,
+  Director: text,
+  Writer: text,
+  Actors: text,
+  Plot: text,
+  Language: text,
+  Country: text,
+  Awards: text,
+  Ratings: z.array(z.object({ Source: text, Value: text })),
+  imdbVotes: text,
   // OMDb leaves this out for some films.
-  BoxOffice: z.string().default('N/A'),
+  BoxOffice: text.default('N/A'),
 })
 
 /** OMDb writes "N/A" for anything it doesn't know. */
