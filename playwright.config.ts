@@ -32,6 +32,8 @@ export default defineConfig({
       ? 'npm run dev:emulator'
       : `npm run build && npm run preview -- --port ${port} --strictPort`,
     url: `http://localhost:${port}`,
+    // Error reports go to a made-up address, which errors.spec.ts listens to.
+    env: { VITE_SENTRY_DSN: 'https://key@errors.example.test/1' },
     reuseExistingServer: false,
     timeout: 90_000,
   },
