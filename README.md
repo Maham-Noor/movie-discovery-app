@@ -2,6 +2,8 @@
 
 A cinematic movie discovery application with AI-assisted recommendations, built with React and TypeScript.
 
+**Live site:** https://movie-discovery-app-kappa-tawny.vercel.app
+
 > **Status: in development.** This README describes only what exists today and grows with each milestone.
 
 ## Run it locally
@@ -122,15 +124,17 @@ Axe can't judge text over pictures and gradients, so that contrast was measured 
 
 ## Speed
 
-Lighthouse 13 on the built site, running on a laptop. One run per page:
+Lighthouse 13 on the live site, 24 December 2026. Mobile scores are the middle of three runs on a simulated slow phone, with the lowest and highest in brackets. Desktop scores are one run each.
 
 | Page | Performance, mobile | Performance, desktop | Accessibility | Best practices | SEO |
 | --- | --- | --- | --- | --- | --- |
-| Home | 91 | 99 | 100 | 100 | 100 |
-| Film | 86 | 100 | 100 | 100 | 100 |
-| Ask AI | 94 | 100 | 100 | 100 | 100 |
+| Home | 88 (83–90) | 98 | 100 | 100 | 100 |
+| Film | 84 (80–90) | 97 | 100 | 100 | 100 |
+| Ask AI | 96 (93–97) | 100 | 100 | 100 | 100 |
 
-Mobile scores vary a lot between runs. To see whether the changes below helped, the old and new versions were measured in turns, three times each. These are the middle values, on a simulated slow phone:
+The project's minimum is 85, so the film page is just below it on mobile. The scores also depend on the computer that measures: this laptop was slow and its speed varied between runs.
+
+To see whether the changes below helped, the old and new versions were measured in turns on the laptop, three times each. These are the middle values on mobile:
 
 | Page | Version | Performance | Blocked time | Largest item shown |
 | --- | --- | --- | --- | --- |
@@ -138,8 +142,6 @@ Mobile scores vary a lot between runs. To see whether the changes below helped, 
 | Home | After | 82 | 724 ms | 0.8 s |
 | Film | Before | 71 | 907 ms | 3.4 s |
 | Film | After | 86 | 377 ms | 2.9 s |
-
-So the home page can still fall below the project's minimum of 85 on mobile. The live site has not been measured, because it isn't deployed yet.
 
 What changed:
 
@@ -150,6 +152,32 @@ What changed:
 - A missing `robots.txt` was added, which raised SEO from 91–92 to 100.
 
 To measure another address, run `npm run lighthouse -- https://example.com`.
+
+## Deployment
+
+The site runs on Vercel's free Hobby plan. Every push to `main` builds and publishes it. `vercel.json` holds the hosting settings, and the functions in `/api` run on Vercel's servers.
+
+**To set it up from scratch:**
+
+1. On [vercel.com/new](https://vercel.com/new), sign in with GitHub and import the repository.
+2. Under Environment Variables, import `.env.local`. Mark `OMDB_API_KEY` and `GEMINI_API_KEY` as secret.
+3. Deploy. Changing a variable later has no effect until you redeploy.
+
+Vercel builds the functions with the options in the main `tsconfig.json` and ignores the files it refers to. Don't remove its `compilerOptions`: without them every function crashes, even though the build succeeds.
+
+**Before pushing to `main`:** run `npm run lint`, `npm test`, `npm run build` and `npm run test:e2e`.
+
+**After each deployment:** open the live site, search for a film, open it, reload that page and ask the AI for ideas.
+
+### If a release breaks the site
+
+1. In the Vercel project, choose **Instant Rollback** on the production deployment and confirm. The free plan can go back only to the version just before.
+2. Undo the faulty commit with `git revert <commit>` and push it. This keeps the history intact.
+3. After a rollback, Vercel stops publishing new pushes by itself. Once the fix is built, promote that deployment in Vercel to publish it and turn automatic publishing back on.
+
+A rollback doesn't change Firestore data or its rules. Those are published separately, in the Firebase console.
+
+Function logs are in the Vercel project under Logs. The free plan keeps them for one hour.
 
 ## Design system
 
