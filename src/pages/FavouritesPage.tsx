@@ -33,7 +33,8 @@ export function FavouritesPage() {
         Favourites
       </h1>
       {count > 0 && (
-        <p className="mt-5 text-lg text-muted">{count === 1 ? '1 film' : `${count} films`}</p>
+        // A heading, because the film titles below are one level deeper.
+        <h2 className="mt-5 text-lg text-muted">{count === 1 ? '1 film' : `${count} films`}</h2>
       )}
 
       <div className="mt-12">
