@@ -13,7 +13,9 @@ npm install
 npm run dev
 ```
 
-Film data needs a free [OMDb API key](https://www.omdbapi.com/apikey.aspx). Copy `.env.example` to `.env.local`, paste the key after `OMDB_API_KEY=` and restart the server. `ANTHROPIC_API_KEY` is for a later milestone.
+Film data needs a free [OMDb API key](https://www.omdbapi.com/apikey.aspx). Copy `.env.example` to `.env.local`, paste the key after `OMDB_API_KEY=` and restart the server.
+
+AI suggestions need a free [Gemini API key](https://aistudio.google.com/apikey) after `GEMINI_API_KEY=`. No billing account is needed. Everything else works without it.
 
 ## Scripts
 
@@ -41,6 +43,26 @@ The browser never talks to OMDb directly. It calls the functions in `/api`, whic
 OMDb refuses to list matches for very short titles, so searches such as "Up" fall back to an exact title lookup.
 
 OMDb has no popular or trending lists, so collections are chosen by hand in `src/models/collections.ts` and `src/models/genres.ts`. Rows on the home page load only when they are scrolled near.
+
+## AI suggestions
+
+On the Ask AI page, visitors describe a mood, theme or film and get up to five films, each with a reason. They can refine the answer as often as they like. `POST /api/recommend` does the work:
+
+1. **Ask.** `server/gemini.ts` sends the request to Google Gemini with a JSON schema the answer must follow. The key stays on the server.
+2. **Validate.** The answer is checked against the same schema with Zod. If a model is busy, too slow or sends something unusable, the next of three free models is asked.
+3. **Verify.** `server/recommend.ts` looks up every film on OMDb. A film is kept only if its title matches, along with its year or director.
+4. **Enforce.** Limits such as "under 100 minutes" or "from the 90s" are checked against OMDb's facts, not left to the AI. Films already suggested are removed.
+
+Everything shown about a film comes from OMDb. Only the reason is written by AI, and the page says so.
+
+**Why Gemini and not Claude:** the Claude API has no free plan. Only `server/gemini.ts` knows about Gemini, so another provider can replace it there.
+
+**Privacy and limits of the free plan**
+
+- Google may review what visitors type and use it to improve its products. The page says this beside the text box. Titles of favourites are sent only when a visitor ticks a box, which is off at first.
+- Google doesn't allow the free plan for people in the European Economic Area, Switzerland or the United Kingdom, or in sites for under-18s. The endpoint refuses requests from those countries, using the country header Vercel adds.
+- The best model allows five requests a minute, shared by all visitors, and Google's free models are sometimes busy. One visitor can ask six times a minute. That count is kept in memory by each running copy of the server, so it is a brake and not a guarantee.
+- Each question also uses roughly 9 to 18 of OMDb's 1,000 daily requests, unless the films are already cached.
 
 ## Accounts
 
