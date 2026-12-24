@@ -10,10 +10,10 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string): Promise<T> {
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
   try {
-    response = await fetch(path)
+    response = await fetch(path, init)
   } catch {
     // fetch only rejects when no answer arrived at all.
     throw new ApiError('offline')
@@ -41,6 +41,15 @@ export function getJson<T>(path: string): Promise<T> {
   // Forget failures, so trying again really does try again.
   pending.catch(() => cache.delete(path))
   return pending
+}
+
+/** Sends JSON to our API. Answers are never reused. */
+export function postJson<T>(path: string, body: unknown): Promise<T> {
+  return request<T>(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
 }
 
 export function clearApiCache() {

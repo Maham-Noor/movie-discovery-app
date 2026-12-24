@@ -2,6 +2,7 @@ import { lazy } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { Layout } from '@/components/layout/Layout'
 import { AccountPage } from '@/pages/AccountPage'
+import { AskPage } from '@/pages/AskPage'
 import { DiscoverPage } from '@/pages/DiscoverPage'
 import { FavouritesPage } from '@/pages/FavouritesPage'
 import { HomePage } from '@/pages/HomePage'
@@ -26,6 +27,7 @@ export function AppRoutes() {
       <Route element={<Layout />}>
         <Route path={paths.home} element={<HomePage />} />
         <Route path={paths.discover} element={<DiscoverPage />} />
+        <Route path={paths.ask} element={<AskPage />} />
         <Route path={paths.movie(':id')} element={<MoviePage />} />
         <Route element={<GuestOnly />}>
           <Route path={paths.login} element={<LoginPage />} />

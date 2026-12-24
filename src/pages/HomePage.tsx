@@ -2,6 +2,7 @@ import * as m from 'motion/react-m'
 import { CollectionRow } from '@/components/home/CollectionRow'
 import { FilmOfTheDay } from '@/components/home/FilmOfTheDay'
 import { GenreBrowser } from '@/components/home/GenreBrowser'
+import { MoodSection } from '@/components/home/MoodSection'
 import { RecentRow } from '@/components/home/RecentRow'
 import { HomeSearch } from '@/components/search/HomeSearch'
 import { usePageTitle } from '@/hooks/usePageTitle'
@@ -32,7 +33,7 @@ export function HomePage() {
               Find a film worth your evening
             </m.h1>
             <m.p className="mt-7 max-w-[46ch] text-lg text-muted" variants={riseIn}>
-              Search by title, or look through films picked by hand.
+              Search by title, look through films picked by hand, or describe a mood and get ideas.
             </m.p>
             <m.div className="mt-9 max-w-2xl" variants={riseIn}>
               <HomeSearch />
@@ -47,6 +48,7 @@ export function HomePage() {
       <div className="space-y-16 pt-6 pb-20 sm:space-y-20">
         <RecentRow />
         <CollectionRow collection={starterCollection} />
+        <MoodSection />
         <GenreBrowser />
         <CollectionRow collection={shortFilms} />
         <CollectionRow collection={directedByWomen} />

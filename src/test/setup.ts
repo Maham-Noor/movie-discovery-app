@@ -4,6 +4,7 @@ import { afterEach, beforeEach, vi } from 'vitest'
 import { clearApiCache } from '@/services/api/client'
 import { recentMovies } from '@/services/recentMovies'
 import { notices } from '@/viewmodels/notices'
+import { forgetConversation } from '@/viewmodels/useRecommendations'
 import { fakeFirebase } from './fakeFirebaseAuth'
 import { fakeFavourites } from './fakeFirestoreFavourites'
 
@@ -30,6 +31,7 @@ afterEach(() => {
   fakeFirebase.reset()
   fakeFavourites.reset()
   notices.dismiss()
+  forgetConversation()
 })
 
 // jsdom can't tell what is on screen, so treat everything as visible.

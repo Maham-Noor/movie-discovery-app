@@ -48,7 +48,7 @@ describe('Film page', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'The Third Man' }),
     ).toBeInTheDocument()
-    expect(fetch).toHaveBeenCalledWith('/api/movie?id=tt0041959')
+    expect(vi.mocked(fetch).mock.calls[0]?.[0]).toBe('/api/movie?id=tt0041959')
     await waitFor(() => expect(document.title).toBe('The Third Man | Movie Discovery'))
     expect(screen.getByRole('img', { name: 'Poster for The Third Man' })).toBeInTheDocument()
     for (const text of ['1 hr 44 min', 'Carol Reed', 'Orson Welles, Joseph Cotten', '99%']) {
