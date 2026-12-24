@@ -100,12 +100,12 @@ Each favourite is one Firestore document at `users/{user}/favourites/{film}`. It
 
 | Kind | What it covers | Result on 24 December 2026 |
 | --- | --- | --- |
-| Unit and component tests | Pages, components, view models and server functions, with made-up answers | 157 pass |
+| Unit and component tests | Pages, components, view models and server functions, with made-up answers | 164 pass |
 | Security rules | Who may read and write favourites | 14 pass |
-| Browser tests | Search to film page, AI suggestions, keyboard only, phone menu, no sideways scrolling at 320 px, accessibility | 47 pass, 3 skipped because they suit only one screen size |
+| Browser tests | Search to film page, AI suggestions, keyboard only, phone menu, no sideways scrolling at 320 px, accessibility, error reports | 53 pass, 3 skipped because they suit only one screen size |
 | Account journey | Register, save a film, share favourites with the AI, sign out, sign in again | 1 passes |
 
-The unit and component tests cover 93.8% of statements, 91.3% of branches, 92.2% of functions and 95.4% of lines. The files that talk to Firebase are replaced by stand-ins there, so only the account journey exercises them.
+The unit and component tests cover 92.8% of statements, 90.8% of branches, 91.0% of functions and 94.3% of lines. The files that talk to Firebase are replaced by stand-ins there, so only the account journey exercises them.
 
 Browser tests answer `/api` requests themselves, so they use up no OMDb or Gemini requests. They don't prove that those two services work.
 
@@ -178,6 +178,17 @@ Vercel builds the functions with the options in the main `tsconfig.json` and ign
 A rollback doesn't change Firestore data or its rules. Those are published separately, in the Firebase console.
 
 Function logs are in the Vercel project under Logs. The free plan keeps them for one hour.
+
+## Error tracking
+
+When something unexpected breaks for a visitor, a report goes to [Sentry](https://sentry.io), whose free plan covers 5,000 errors a month and sends email alerts. Reported are crashed pages, script errors nothing else catches, failing film and AI requests, and favourites refused by the security rules. Normal situations, such as a wrong password or a busy AI, are not.
+
+- **No cost for normal visits.** `src/services/monitoring/reportError.ts` is tiny. Sentry's own code (21 kB compressed) is downloaded only when there is something to report.
+- **Private.** A report holds the error, the page and the browser. It leaves out names, emails and search words, and asks Sentry not to work out the visitor's IP address. The footer tells visitors about it.
+- **Limited.** The same problem is sent once per visit, and at most ten in total.
+- **What it misses.** Ad blockers may stop reports, and so does a lost connection. For failures on the server, a report names only the endpoint. The cause is in Vercel's logs for one hour.
+
+**To turn it on:** create a free Sentry account and a Browser JavaScript project, and copy its DSN. In Vercel, add it as `VITE_SENTRY_DSN` for Production, then redeploy. Without it, nothing is sent. Leave it empty in `.env.local`, so your own experiments aren't reported.
 
 ## Design system
 
