@@ -1,4 +1,3 @@
-import { useReducedMotion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Button } from '@/components/common/Button'
@@ -30,13 +29,12 @@ export function Assistant({ userId }: { userId: string | null }) {
   const fieldRef = useRef<HTMLTextAreaElement>(null)
   const sectionRef = useRef<HTMLElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
-  const isMotionReduced = useReducedMotion()
 
-  // On a phone, the answer starts below the screen.
+  // On a phone, the answer starts below the screen. This jumps at once: a slow
+  // scroll could still be running, and win, when a quick answer arrives.
   useEffect(() => {
-    if (!isLoading) return
-    sectionRef.current?.scrollIntoView({ behavior: isMotionReduced ? 'auto' : 'smooth' })
-  }, [isLoading, isMotionReduced])
+    if (isLoading) sectionRef.current?.scrollIntoView()
+  }, [isLoading])
 
   // An answer replaces the ideas, and with them the button that had focus.
   const answered = useRef(requests.length)
