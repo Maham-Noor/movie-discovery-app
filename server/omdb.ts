@@ -145,12 +145,20 @@ function parseReply<T>(schema: z.ZodType<T>, body: unknown): T {
   return reply.data
 }
 
-const comparable = (title: string) => title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+/** Ignores capitals, accents and punctuation: "Amélie" equals "AMELIE". */
+export const comparableTitle = (title: string) =>
+  title
+    .normalize('NFD')
+    .replace(/\p{M}+/gu, '')
+    .replaceAll('&', ' and ')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
 
 /** Finds the film with exactly this title. OMDb guesses, so check its answer. */
 async function findExactTitle(title: string): Promise<MovieSummary | null> {
   const movie = movieSchema.safeParse(await requestOmdb({ t: title, type: 'movie' }))
-  if (!movie.success || comparable(movie.data.Title) !== comparable(title)) return null
+  if (!movie.success || comparableTitle(movie.data.Title) !== comparableTitle(title)) return null
   return toDetailedSummary(movie.data)
 }
 
@@ -195,13 +203,49 @@ export async function getSummaries(ids: string[]): Promise<MovieSummary[]> {
   return movies
 }
 
+export interface FilmClue {
+  title: string
+  year: number
+  director: string
+}
+
+/** "Birdman" is listed as "Birdman or (The Unexpected Virtue of Ignorance)". */
+function isSameTitle(a: string, b: string) {
+  const [short, long] = [comparableTitle(a), comparableTitle(b)].sort((x, y) => x.length - y.length)
+  return short !== '' && (long === short || long!.startsWith(`${short} `))
+}
+
+/**
+ * Finds a described film, or null if there is no such film. OMDb answers with
+ * its best guess, so the title is checked, and then the year or the director.
+ * The year alone isn't enough: OMDb often lists the US release, which can be
+ * years after the first one.
+ */
+export async function findFilm({ title, year, director }: FilmClue): Promise<MovieDetails | null> {
+  const queries: Record<string, string>[] = [{ t: title, y: String(year) }, { t: title }]
+  for (const query of queries) {
+    const movie = detailsSchema.safeParse(await requestOmdb({ ...query, type: 'movie' }))
+    if (!movie.success) continue
+    const film = toDetails(movie.data)
+    const isSameYear = film.year !== null && Math.abs(film.year - year) <= 1
+    const isSameDirector = film.directors.some((name) =>
+      comparableTitle(director).includes(comparableTitle(name)),
+    )
+    if (isSameTitle(film.title, title) && (isSameYear || isSameDirector)) return film
+  }
+  return null
+}
+
 export async function getDetails(id: string): Promise<MovieDetails> {
   // The short plot is the default. The full one can give away the ending.
   const body = await requestOmdb({ i: id })
   // A well-formed ID that OMDb doesn't recognise.
   if (failureSchema.safeParse(body).success) throw new ServiceError('not_found', 'No such film')
 
-  const movie = parseReply(detailsSchema, body)
+  return toDetails(parseReply(detailsSchema, body))
+}
+
+function toDetails(movie: z.infer<typeof detailsSchema>): MovieDetails {
   return {
     ...toDetailedSummary(movie),
     plot: known(movie.Plot),

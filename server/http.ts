@@ -7,6 +7,9 @@ const statusByCode: Record<Exclude<ApiErrorCode, 'offline'>, number> = {
   rate_limited: 429,
   not_configured: 500,
   unavailable: 502,
+  ai_busy: 503,
+  ai_refused: 422,
+  ai_not_in_region: 403,
 }
 
 /** A failure we understand and can safely describe to the browser. */
@@ -24,10 +27,13 @@ export class ServiceError extends Error {
 const CACHE_FOR_A_DAY = 'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800'
 
 /** Runs an endpoint and turns its result, or its failure, into a response. */
-export async function respond(getBody: () => Promise<unknown>): Promise<Response> {
+export async function respond(
+  getBody: () => Promise<unknown>,
+  cacheControl = CACHE_FOR_A_DAY,
+): Promise<Response> {
   try {
     const body = await getBody()
-    return Response.json(body, { headers: { 'Cache-Control': CACHE_FOR_A_DAY } })
+    return Response.json(body, { headers: { 'Cache-Control': cacheControl } })
   } catch (error) {
     const known = error instanceof ServiceError ? error : null
     const code = known?.code ?? 'unavailable'

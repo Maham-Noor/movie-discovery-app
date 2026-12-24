@@ -7,6 +7,10 @@ export type ApiErrorCode =
   | 'not_configured'
   | 'unavailable'
   | 'offline'
+  // Only for AI recommendations:
+  | 'ai_busy'
+  | 'ai_refused'
+  | 'ai_not_in_region'
 
 export interface ApiErrorBody {
   error: { code: ApiErrorCode }

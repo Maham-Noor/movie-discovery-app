@@ -11,7 +11,7 @@ export function devApi(): Plugin {
     name: 'dev-api',
     configureServer(server) {
       // Keys load into the server process only. They never reach the browser.
-      const env = loadEnv(server.config.mode, server.config.root, ['OMDB_', 'ANTHROPIC_'])
+      const env = loadEnv(server.config.mode, server.config.root, ['OMDB_', 'GEMINI_'])
       for (const [name, value] of Object.entries(env)) process.env[name] ??= value
 
       server.middlewares.use('/api', async (req, res, next) => {
@@ -26,7 +26,16 @@ export function devApi(): Plugin {
             res.statusCode = 405
             return res.end()
           }
-          const response = await handler(new Request(url, { method: req.method }))
+          const chunks: Buffer[] = []
+          for await (const chunk of req) chunks.push(chunk as Buffer)
+          const response = await handler(
+            new Request(url, {
+              method: req.method,
+              headers: { 'Content-Type': req.headers['content-type'] ?? '' },
+              // GET requests may not have a body.
+              body: chunks.length > 0 ? Buffer.concat(chunks) : undefined,
+            }),
+          )
           res.statusCode = response.status
           response.headers.forEach((value, header) => res.setHeader(header, value))
           // Always fetch fresh code and data while developing.
