@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
+import { AppProviders } from '@/AppProviders'
 import type { MovieSummary } from '@/models/movie'
 import { MovieCard } from './MovieCard'
 import { Poster } from './Poster'
@@ -15,7 +16,13 @@ const movie: MovieSummary = {
 }
 
 const renderCard = (changes: Partial<MovieSummary> = {}) =>
-  render(<MovieCard movie={{ ...movie, ...changes }} />, { wrapper: MemoryRouter })
+  render(
+    <MemoryRouter>
+      <AppProviders>
+        <MovieCard movie={{ ...movie, ...changes }} />
+      </AppProviders>
+    </MemoryRouter>,
+  )
 
 describe('MovieCard', () => {
   it('links to the film and shows its title, year and rating', () => {

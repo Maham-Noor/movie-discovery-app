@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
@@ -28,6 +28,8 @@ const unknownEverything: MovieDetails = {
   otherRatings: [],
 }
 
+const main = () => within(screen.getByRole('main'))
+
 const openFilm = (id = 'tt0041959') =>
   render(
     <MemoryRouter initialEntries={[`/movie/${id}`]}>
@@ -41,7 +43,7 @@ describe('Film page', () => {
   it('announces loading, then shows the film and names the tab after it', async () => {
     vi.mocked(fetch).mockResolvedValue(Response.json(thirdMan))
     openFilm()
-    expect(screen.getByRole('status')).toHaveTextContent('Loading film')
+    expect(main().getByRole('status')).toHaveTextContent('Loading film')
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'The Third Man' }),

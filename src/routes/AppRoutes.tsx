@@ -3,11 +3,11 @@ import { Route, Routes } from 'react-router-dom'
 import { Layout } from '@/components/layout/Layout'
 import { AccountPage } from '@/pages/AccountPage'
 import { DiscoverPage } from '@/pages/DiscoverPage'
+import { FavouritesPage } from '@/pages/FavouritesPage'
 import { HomePage } from '@/pages/HomePage'
 import { LoginPage } from '@/pages/LoginPage'
 import { MoviePage } from '@/pages/MoviePage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
-import { PlaceholderPage } from '@/pages/PlaceholderPage'
 import { RegisterPage } from '@/pages/RegisterPage'
 import { ResetPasswordPage } from '@/pages/ResetPasswordPage'
 import { GuestOnly, RequireUser } from './guards'
@@ -33,7 +33,7 @@ export function AppRoutes() {
           <Route path={paths.resetPassword} element={<ResetPasswordPage />} />
         </Route>
         <Route element={<RequireUser />}>
-          <Route path={paths.favourites} element={<PlaceholderPage title="Favourites" />} />
+          <Route path={paths.favourites} element={<FavouritesPage />} />
           <Route path={paths.account} element={<AccountPage />} />
         </Route>
         {DesignSystemPage && <Route path="/design" element={<DesignSystemPage />} />}

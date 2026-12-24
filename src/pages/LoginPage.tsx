@@ -10,13 +10,14 @@ export function LoginPage() {
   usePageTitle('Sign in')
   const { signIn } = useSession()
   // Passed along, so the visitor still ends up where they were going.
-  const { state } = useLocation()
+  const state = useLocation().state as { reason?: string } | null
 
   return (
     <AuthLayout
       title="Sign in"
       intro={
         <>
+          {state?.reason === 'favourites' && 'Favourites are saved to your account. '}
           New here?{' '}
           <TextLink to={paths.register} state={state}>
             Create an account

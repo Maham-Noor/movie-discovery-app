@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react'
 import * as m from 'motion/react-m'
 import { buttonStyles } from '@/components/common/buttonStyles'
+import { FavouriteButton } from '@/components/favourites/FavouriteButton'
 import type { MovieDetails } from '@/models/movie'
 import { cn } from '@/utils/cn'
 import { formatRuntime } from '@/utils/formatRuntime'
@@ -81,7 +82,8 @@ export function MovieDetailsView({ movie }: { movie: MovieDetails }) {
             />
           </m.div>
 
-          <m.div variants={riseIn}>
+          <m.div variants={riseIn} className="flex flex-wrap gap-4">
+            <FavouriteButton movie={movie} />
             <a
               href={`https://www.imdb.com/title/${movie.id}/`}
               className={buttonStyles('secondary', 'lg')}

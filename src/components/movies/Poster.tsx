@@ -51,7 +51,7 @@ export function Poster({ title, url, alt = '', isPriority = false, className }: 
             onError={() => setFailedUrl(url)}
             className={cn(
               'size-full object-cover transition duration-500 ease-out-soft',
-              'group-hover:scale-105 group-focus-visible:scale-105',
+              'group-hover:scale-105 group-focus-visible:scale-105 group-has-[a:focus-visible]:scale-105',
               isLoaded ? 'opacity-100' : 'opacity-0',
             )}
           />

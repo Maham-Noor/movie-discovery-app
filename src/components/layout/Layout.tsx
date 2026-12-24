@@ -5,6 +5,7 @@ import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { useRouteChange } from '@/hooks/useRouteChange'
 import { Footer } from './Footer'
 import { Header } from './Header'
+import { Notices } from './Notices'
 
 /** The frame around every page: skip link, header, page content and footer. */
 export function Layout() {
@@ -37,6 +38,7 @@ export function Layout() {
         </m.div>
       </main>
       <Footer />
+      <Notices />
     </div>
   )
 }

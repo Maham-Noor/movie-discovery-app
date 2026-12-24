@@ -3,10 +3,13 @@ import { cleanup, configure } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
 import { clearApiCache } from '@/services/api/client'
 import { recentMovies } from '@/services/recentMovies'
+import { notices } from '@/viewmodels/notices'
 import { fakeFirebase } from './fakeFirebaseAuth'
+import { fakeFavourites } from './fakeFirestoreFavourites'
 
-// Tests use accounts kept in memory, never a real Firebase project.
+// Tests use accounts and favourites kept in memory, never a real Firebase project.
 vi.mock('@/services/auth/firebaseAuth', () => import('./fakeFirebaseAuth'))
+vi.mock('@/services/favourites/firestoreFavourites', () => import('./fakeFirestoreFavourites'))
 
 // One second, the default, is too short when the computer is busy. Waiting
 // ends as soon as the content appears, so passing tests are no slower.
@@ -25,6 +28,8 @@ afterEach(() => {
   clearApiCache()
   recentMovies.clear()
   fakeFirebase.reset()
+  fakeFavourites.reset()
+  notices.dismiss()
 })
 
 // jsdom can't tell what is on screen, so treat everything as visible.

@@ -1,4 +1,4 @@
-import { screen, render } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
@@ -20,16 +20,18 @@ const renderDiscover = () =>
     </MemoryRouter>,
   )
 
+const main = () => within(screen.getByRole('main'))
+
 describe('Discover collection', () => {
   it('announces loading, then shows the films', async () => {
     let answer: (response: Response) => void = () => {}
     vi.mocked(fetch).mockReturnValue(new Promise((resolve) => (answer = resolve)))
     renderDiscover()
-    expect(screen.getByRole('status')).toHaveTextContent('Loading films')
+    expect(main().getByRole('status')).toHaveTextContent('Loading films')
 
     answer(Response.json([parasite]))
     expect(await screen.findByRole('link', { name: /parasite/i })).toBeInTheDocument()
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(main().queryByRole('status')).not.toBeInTheDocument()
   })
 
   it('explains a failure and recovers when trying again', async () => {
