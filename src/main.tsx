@@ -3,7 +3,10 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { App } from './App'
 import { preloadPages } from './routes/lazyPage'
+import { watchForErrors } from './services/monitoring/reportError'
 import './styles/index.css'
+
+watchForErrors()
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing #root element in index.html')

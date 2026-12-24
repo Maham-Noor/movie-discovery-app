@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react'
+import { reportError } from '@/services/monitoring/reportError'
 import { Button } from './Button'
 
 interface ErrorBoundaryProps {
@@ -14,6 +15,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, { hasCrashed: b
 
   static getDerivedStateFromError() {
     return { hasCrashed: true }
+  }
+
+  componentDidCatch(error: Error) {
+    reportError(error)
   }
 
   render() {

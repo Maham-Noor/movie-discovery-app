@@ -32,6 +32,12 @@ export function Footer() {
             </li>
           </ul>
         </nav>
+        {import.meta.env.VITE_SENTRY_DSN && (
+          <p className="w-full text-sm text-muted">
+            When something breaks, this site sends a technical report to Sentry, without your name,
+            email or searches.
+          </p>
+        )}
       </div>
     </footer>
   )

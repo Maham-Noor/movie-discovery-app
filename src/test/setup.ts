@@ -2,6 +2,7 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup, configure } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
 import { clearApiCache } from '@/services/api/client'
+import { forgetReportedErrors } from '@/services/monitoring/reportError'
 import { recentMovies } from '@/services/recentMovies'
 import { notices } from '@/viewmodels/notices'
 import { forgetConversation } from '@/viewmodels/useRecommendations'
@@ -20,6 +21,7 @@ configure({ asyncUtilTimeout: 5000 })
 // what they should return.
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+  vi.stubEnv('VITE_SENTRY_DSN', '')
   vi.stubEnv('VITE_FIREBASE_API_KEY', 'test-key')
   vi.stubEnv('VITE_FIREBASE_PROJECT_ID', 'test-project')
 })
@@ -27,6 +29,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   clearApiCache()
+  forgetReportedErrors()
   recentMovies.clear()
   fakeFirebase.reset()
   fakeFavourites.reset()

@@ -1,4 +1,5 @@
 import type { ApiErrorBody, ApiErrorCode } from '@/models/apiError'
+import { reportError } from '@/services/monitoring/reportError'
 
 export class ApiError extends Error {
   readonly code: ApiErrorCode
@@ -9,6 +10,9 @@ export class ApiError extends Error {
     this.code = code
   }
 }
+
+/** Failures that need fixing. The others are part of normal use. */
+const codesToReport: ApiErrorCode[] = ['unavailable', 'not_configured', 'rate_limited']
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
@@ -21,7 +25,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
   const body: unknown = await response.json().catch(() => null)
   if (!response.ok || body === null) {
-    throw new ApiError((body as ApiErrorBody | null)?.error?.code ?? 'unavailable')
+    const error = new ApiError((body as ApiErrorBody | null)?.error?.code ?? 'unavailable')
+    // Without the part after the question mark, which holds what people search.
+    const endpoint = path.split('?')[0] ?? path
+    if (codesToReport.includes(error.code)) reportError(error, { endpoint })
+    throw error
   }
   return body as T
 }

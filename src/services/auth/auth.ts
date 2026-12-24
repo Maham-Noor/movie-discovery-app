@@ -1,4 +1,5 @@
 import type { Credentials, User } from '@/models/user'
+import { reportError } from '@/services/monitoring/reportError'
 import { AuthError, toAuthError } from './authError'
 
 type FirebaseAuth = typeof import('./firebaseAuth')
@@ -13,7 +14,9 @@ async function run<T>(action: (firebase: FirebaseAuth) => Promise<T>) {
   try {
     return await action(await load())
   } catch (error) {
-    throw toAuthError(error)
+    const known = toAuthError(error)
+    if (known.code === 'unknown') reportError(error)
+    throw known
   }
 }
 

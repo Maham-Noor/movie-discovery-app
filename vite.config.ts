@@ -9,6 +9,9 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  // Lets Sentry show our own code instead of the compressed version. Visitors
+  // don't download these files, and the code is public on GitHub anyway.
+  build: { sourcemap: true },
   test: {
     environment: 'jsdom',
     // Reuses the simulated browser between files, so tests start sooner.
