@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { AsyncState } from '@/hooks/useAsync'
 import type { MovieSummary } from '@/models/movie'
@@ -30,9 +30,24 @@ export function useFavouriteToggle(movie: MovieSummary) {
   const navigate = useNavigate()
   const isFavourite = has(movie.id)
 
+  const askToSignIn = () =>
+    navigate(paths.login, { state: { from: pathname + search, reason: 'favourites' } })
+
+  // Right after a page loads, nobody knows yet who is signed in. A tap in that
+  // moment is remembered and acted on as soon as the answer is there.
+  const isTapWaiting = useRef(false)
+  useEffect(() => {
+    if (!isTapWaiting.current || session.status === 'loading') return
+    isTapWaiting.current = false
+    if (session.status === 'signedIn') add(movie)
+    else askToSignIn()
+  })
+
   function toggle() {
-    if (session.status !== 'signedIn') {
-      navigate(paths.login, { state: { from: pathname + search, reason: 'favourites' } })
+    if (session.status === 'loading') {
+      isTapWaiting.current = true
+    } else if (session.status === 'signedOut') {
+      askToSignIn()
     } else if (isFavourite) {
       remove(movie)
     } else {

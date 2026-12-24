@@ -8,6 +8,7 @@ const accounts = new Map<string, string>()
 const listeners = new Set<(user: User | null) => void>()
 let current: User | null = null
 let nextFailure: string | null = null
+let ready = Promise.resolve()
 
 const fail = (code: string) => Object.assign(new Error(code), { code })
 
@@ -28,6 +29,14 @@ export const fakeFirebase = {
   startSignedIn: (email = 'ada@example.com') => {
     current = { id: email, email }
   },
+  /** Keeps the app from learning who is signed in until the result is called. */
+  holdSession() {
+    let release = () => {}
+    ready = new Promise((resolve) => {
+      release = resolve
+    })
+    return () => release()
+  },
   failNextWith: (code: string) => {
     nextFailure = code
   },
@@ -36,12 +45,13 @@ export const fakeFirebase = {
     listeners.clear()
     current = null
     nextFailure = null
+    ready = Promise.resolve()
   },
 }
 
 export function onUserChange(notify: (user: User | null) => void) {
   listeners.add(notify)
-  queueMicrotask(() => listeners.has(notify) && notify(current))
+  void ready.then(() => listeners.has(notify) && notify(current))
   return () => {
     listeners.delete(notify)
   }

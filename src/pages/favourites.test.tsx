@@ -60,6 +60,30 @@ describe('Without an account', () => {
   })
 })
 
+describe('Before the app knows who is signed in', () => {
+  it('keeps the tap and saves the film once it does', async () => {
+    fakeFirebase.startSignedIn(ada)
+    const release = fakeFirebase.holdSession()
+    const user = open(`/movie/${thirdMan.id}`)
+    await user.click(await heart(/^add to favourites/i))
+    expect(screen.getByRole('heading', { level: 1, name: thirdMan.title })).toBeInTheDocument()
+
+    await act(async () => release())
+    expect(await heart(/^remove from favourites/i)).toBeInTheDocument()
+    await waitFor(() => expect(savedTitles()).toEqual([thirdMan.title]))
+  })
+
+  it('keeps the tap and asks visitors without an account to sign in', async () => {
+    const release = fakeFirebase.holdSession()
+    const user = open(`/movie/${thirdMan.id}`)
+    await user.click(await heart(/^add to favourites/i))
+    expect(screen.queryByText(/saved to your account/i)).not.toBeInTheDocument()
+
+    await act(async () => release())
+    expect(await screen.findByText(/saved to your account/i)).toBeInTheDocument()
+  })
+})
+
 describe('With an account', () => {
   beforeEach(() => fakeFirebase.startSignedIn(ada))
 
